@@ -1,0 +1,3711 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Star Wars ERA</title>
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            background: #0f172a;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            color: #fff;
+        }
+
+        #gameCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            background: #1e293b;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .brawl-outline {
+            text-shadow: 0 2px 0 #000, 0 -2px 0 #000, 2px 0 0 #000, -2px 0 0 #000, 2px 2px 0 #000, -2px 2px 0 #000;
+        }
+
+        /* ANA MOBİL LOBİ (100dvh, TAŞMASIZ) */
+        .mobile-lobby {
+            position: fixed;
+            inset: 0;
+            height: 100dvh;
+            background: radial-gradient(circle at 50% 25%, #1e3a8a 0%, #0f172a 68%, #020617 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 10px 12px 14px;
+            z-index: 20;
+            overflow: hidden;
+        }
+
+        .lobby-topbar {
+            background: rgba(15, 23, 42, 0.94);
+            border: 3px solid #000;
+            border-radius: 16px;
+            padding: 7px 10px;
+            box-shadow: 0 4px 0 #000;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .lobby-title-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-text {
+            font-size: 15px;
+            font-weight: 900;
+            color: #facc15;
+            letter-spacing: 0.3px;
+        }
+
+        .currency-strip {
+            display: flex;
+            justify-content: space-between;
+            gap: 4px;
+        }
+
+        .currency-pill {
+            flex: 1;
+            background: #1e293b;
+            border: 2px solid #000;
+            border-radius: 10px;
+            padding: 4px 4px;
+            font-size: 11px;
+            font-weight: 900;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* ORTA SAVAŞÇI VİTRİN ALANI */
+        .lobby-center {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 4px 0;
+        }
+
+        .active-mode-banner {
+            background: rgba(15, 23, 42, 0.9);
+            border: 2.5px solid #38bdf8;
+            border-radius: 14px;
+            padding: 6px 12px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            box-shadow: 0 3px 0 #000;
+            max-width: 100%;
+        }
+
+        .badge-chip {
+            font-size: 11.5px;
+            font-weight: 900;
+            color: #fff;
+            white-space: nowrap;
+        }
+
+        .showcase-stage {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        #showcaseCanvas {
+            width: 148px;
+            height: 148px;
+            border-radius: 26px;
+            background: radial-gradient(circle at 35% 25%, #334155, #0f172a 78%);
+            border: 3.5px solid #000;
+            box-shadow: 0 6px 0 #000, 0 0 24px rgba(56, 189, 248, 0.35);
+        }
+
+        .rarity-pill {
+            font-size: 10px;
+            font-weight: 900;
+            padding: 2px 8px;
+            border-radius: 8px;
+            border: 2px solid #000;
+            color: #000;
+            display: inline-block;
+        }
+
+        .prestige-badge {
+            background: linear-gradient(135deg, #facc15, #f97316);
+            color: #000;
+            border: 2px solid #000;
+            border-radius: 8px;
+            padding: 2px 8px;
+            font-size: 10px;
+            font-weight: 900;
+        }
+
+        .quick-stats-row {
+            display: flex;
+            gap: 6px;
+            width: 100%;
+            max-width: 380px;
+        }
+
+        .quick-stat-box {
+            flex: 1;
+            background: rgba(15, 23, 42, 0.88);
+            border: 2.5px solid #000;
+            border-radius: 12px;
+            padding: 5px 6px;
+            text-align: center;
+            box-shadow: 0 3px 0 #000;
+        }
+
+        .quick-stat-label {
+            font-size: 9.5px;
+            font-weight: 800;
+            color: #94a3b8;
+        }
+
+        .quick-stat-val {
+            font-size: 12px;
+            font-weight: 900;
+            color: #fff;
+            margin-top: 1px;
+        }
+
+        /* ALT İKİ BÜYÜK BAŞPARMAK BUTONU */
+        .lobby-bottom-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            width: 100%;
+            max-width: 440px;
+            margin: 0 auto;
+            flex-shrink: 0;
+        }
+
+        .btn-options-main {
+            position: relative;
+            width: 100%;
+            min-height: 48px;
+            background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+            color: #fff;
+            border: 3.5px solid #000;
+            border-radius: 16px;
+            padding: 10px 14px;
+            font-size: 16px;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-options-main:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #000;
+        }
+
+        .btn-battle-main {
+            width: 100%;
+            min-height: 54px;
+            background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+            color: #000;
+            border: 4px solid #000;
+            border-radius: 18px;
+            padding: 12px 16px;
+            font-size: 20px;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-battle-main:active {
+            transform: translateY(3px);
+            box-shadow: 0 3px 0 #000;
+        }
+
+        .btn-battle-main:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* TAM SAYFA SEÇENEKLER MENÜSÜ */
+        .options-page {
+            position: fixed;
+            inset: 0;
+            height: 100dvh;
+            background: #0f172a;
+            z-index: 30;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .options-header {
+            background: #020617;
+            border-bottom: 3px solid #000;
+            padding: 10px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .btn-back-lobby {
+            min-height: 44px;
+            background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+            color: #000;
+            border: 3px solid #000;
+            border-radius: 12px;
+            padding: 8px 14px;
+            font-size: 13px;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #000;
+        }
+
+        .options-tabs {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 5px;
+            padding: 8px 10px;
+            background: #1e293b;
+            border-bottom: 3px solid #000;
+            flex-shrink: 0;
+        }
+
+        .opt-tab-btn {
+            min-height: 44px;
+            background: #0f172a;
+            color: #cbd5e1;
+            border: 2.5px solid #000;
+            border-radius: 11px;
+            padding: 5px 4px;
+            font-size: 10.5px;
+            font-weight: 900;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            line-height: 1.15;
+            text-align: center;
+        }
+
+        .opt-tab-btn.active {
+            background: #facc15;
+            color: #000;
+            box-shadow: 0 3px 0 #000;
+        }
+
+        .options-scroll-body {
+            flex: 1;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .section-heading {
+            font-size: 14px;
+            font-weight: 900;
+            color: #facc15;
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* MOD & HARİTA KARTLARI */
+        .mobile-card-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .mode-card {
+            border: 3px solid #000;
+            border-radius: 15px;
+            padding: 10px 12px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #000;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .mode-card[data-mode="gemgrab"] { background: linear-gradient(135deg, #9333ea 0%, #581c87 100%); }
+        .mode-card[data-mode="showdown"] { background: linear-gradient(135deg, #16a34a 0%, #14532d 100%); }
+        .mode-card[data-mode="bounty"] { background: linear-gradient(135deg, #0284c7 0%, #1e3a8a 100%); }
+        .mode-card[data-mode="brawlball"] { background: linear-gradient(135deg, #ea580c 0%, #7c2d12 100%); }
+        .mode-card[data-mode="heist"] { background: linear-gradient(135deg, #db2777 0%, #831843 100%); }
+
+        .mode-card.active {
+            border-color: #facc15;
+            box-shadow: 0 5px 0 #000, 0 0 14px rgba(250, 204, 21, 0.55);
+        }
+
+        .mode-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .mode-title {
+            font-size: 13.5px;
+            font-weight: 900;
+            color: #fff;
+        }
+
+        .mode-reward-tag {
+            background: rgba(0, 0, 0, 0.55);
+            border: 1.5px solid #000;
+            border-radius: 8px;
+            padding: 2px 6px;
+            font-size: 10px;
+            font-weight: 900;
+            color: #fde047;
+            white-space: nowrap;
+        }
+
+        .mode-desc {
+            font-size: 11px;
+            font-weight: 700;
+            color: #f8fafc;
+            line-height: 1.3;
+        }
+
+        .map-card {
+            background: #1e293b;
+            border: 3px solid #000;
+            border-radius: 14px;
+            padding: 10px 12px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #000;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .map-card.active {
+            border-color: #38bdf8;
+            background: #1e3a5f;
+        }
+
+        .map-gem-pill {
+            background: rgba(236, 72, 153, 0.25);
+            border: 1.5px solid #f472b6;
+            color: #fbcfe8;
+            border-radius: 8px;
+            padding: 2px 7px;
+            font-size: 10px;
+            font-weight: 900;
+        }
+
+        /* SAVAŞÇILAR SEKMESİ (ARAMA + YATAY FİLTRE + 2 SÜTUN) */
+        .search-input {
+            width: 100%;
+            min-height: 44px;
+            background: #1e293b;
+            color: #fff;
+            border: 2.5px solid #334155;
+            border-radius: 12px;
+            padding: 8px 12px;
+            font-size: 13px;
+            font-weight: 700;
+            outline: none;
+        }
+
+        .search-input:focus {
+            border-color: #38bdf8;
+        }
+
+        .filter-scroll-row {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .filter-scroll-row::-webkit-scrollbar {
+            display: none;
+        }
+
+        .filter-btn {
+            min-height: 36px;
+            background: #1e293b;
+            color: #cbd5e1;
+            border: 2px solid #000;
+            border-radius: 10px;
+            padding: 5px 10px;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .filter-btn.active {
+            background: #38bdf8;
+            color: #000;
+        }
+
+        .brawler-grid-mobile {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .brawler-card {
+            background: #1e293b;
+            border: 3px solid #000;
+            border-radius: 14px;
+            padding: 8px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 5px;
+            box-shadow: 0 4px 0 #000;
+        }
+
+        .brawler-card.selected {
+            border-color: #facc15;
+            background: #273549;
+            box-shadow: 0 4px 0 #000, 0 0 12px rgba(250, 204, 21, 0.45);
+        }
+
+        .brawler-card.locked {
+            opacity: 0.78;
+        }
+
+        .brawler-mini-canvas {
+            width: 52px;
+            height: 52px;
+            border-radius: 12px;
+            background: rgba(15, 23, 42, 0.85);
+            border: 2px solid #000;
+        }
+
+        .brawler-name {
+            font-size: 12px;
+            font-weight: 900;
+            color: #fff;
+            width: 100%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .brawler-sub {
+            font-size: 10px;
+            font-weight: 800;
+            color: #cbd5e1;
+        }
+
+        /* GELİŞTİR & KOSTÜM SEKMESİ */
+        .upgrade-summary-card {
+            background: #1e293b;
+            border: 3px solid #000;
+            border-radius: 16px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            box-shadow: 0 4px 0 #000;
+        }
+
+        .btn-action {
+            min-height: 46px;
+            background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+            color: #000;
+            border: 3px solid #000;
+            border-radius: 12px;
+            padding: 9px 12px;
+            font-size: 12.5px;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #000;
+            width: 100%;
+        }
+
+        .btn-action:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .option-card {
+            min-height: 48px;
+            background: #1e293b;
+            border: 2.5px solid #000;
+            border-radius: 12px;
+            padding: 10px 12px;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #000;
+        }
+
+        .option-card.active {
+            border-color: #38bdf8;
+            background: #1e3a5f;
+        }
+
+        /* OYUN İÇİ HUD (KÜÇÜK EKRAN UYUMLU) */
+        .hud-top {
+            position: fixed;
+            top: 8px;
+            left: 8px;
+            right: 8px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+            pointer-events: none;
+            z-index: 15;
+        }
+
+        .hud-box {
+            background: rgba(15, 23, 42, 0.9);
+            border: 2.5px solid #000;
+            border-radius: 12px;
+            padding: 5px 9px;
+            box-shadow: 0 3px 0 #000;
+            pointer-events: auto;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* DOKUNMATİK KONTROLLER */
+        .touch-controls {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 14;
+        }
+
+        #joystickBase {
+            position: fixed;
+            left: 16px;
+            bottom: 18px;
+            width: 112px;
+            height: 112px;
+            border-radius: 50%;
+            background: rgba(15, 23, 42, 0.55);
+            border: 3px solid rgba(255, 255, 255, 0.35);
+            pointer-events: auto;
+            touch-action: none;
+        }
+
+        #joystickKnob {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 46px;
+            height: 46px;
+            margin-left: -23px;
+            margin-top: -23px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #7dd3fc, #0284c7);
+            border: 3px solid #000;
+            pointer-events: none;
+        }
+
+        .action-pad {
+            position: fixed;
+            right: 14px;
+            bottom: 18px;
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+            pointer-events: auto;
+        }
+
+        .pad-btn {
+            border: 3px solid #000;
+            border-radius: 50%;
+            font-weight: 900;
+            color: #000;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            touch-action: none;
+        }
+
+        #shootBallBtn {
+            width: 52px;
+            height: 52px;
+            background: linear-gradient(180deg, #38bdf8, #0284c7);
+            color: #fff;
+            font-size: 10px;
+        }
+
+        #gadgetBtn {
+            width: 58px;
+            height: 58px;
+            background: linear-gradient(180deg, #4ade80, #16a34a);
+            font-size: 10.5px;
+        }
+
+        #superBtn {
+            width: 68px;
+            height: 68px;
+            background: linear-gradient(180deg, #fde047, #eab308);
+            font-size: 11px;
+            opacity: 0.55;
+        }
+
+        #superBtn.ready {
+            opacity: 1;
+            box-shadow: 0 4px 0 #000, 0 0 16px rgba(250, 204, 21, 0.9);
+        }
+
+        #fireBtn {
+            width: 82px;
+            height: 82px;
+            background: linear-gradient(180deg, #fb7185, #e11d48);
+            color: #fff;
+            font-size: 14px;
+        }
+
+        /* MAÇ SONU EKRANI */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            height: 100dvh;
+            background: rgba(2, 6, 23, 0.88);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+            z-index: 40;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 440px;
+            max-height: 88dvh;
+            overflow-y: auto;
+            background: #0f172a;
+            border: 4px solid #000;
+            border-radius: 22px;
+            padding: 16px;
+            box-shadow: 0 8px 0 #000;
+            text-align: center;
+        }
+
+        .reward-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            background: #1e293b;
+            border: 3px solid #000;
+            border-radius: 16px;
+            padding: 10px;
+            margin: 12px 0;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="gameCanvas" tabindex="0"></canvas>
+
+    <!-- SADE MOBİL ANA LOBİ -->
+    <div id="lobbyOverlay" class="mobile-lobby">
+        <!-- Üst Kompakt Kaynak Barı -->
+        <div class="lobby-topbar">
+            <div class="lobby-title-row">
+                <span class="logo-text brawl-outline">⚔️ STAR WARS ERA</span>
+                <span id="lobbyUnlockedSummary" style="font-size:11px; font-weight:900; color:#4ade80;">9/109 Açık</span>
+            </div>
+            <div class="currency-strip">
+                <div class="currency-pill" style="color:#facc15;">🪙 <span id="goldDisplay">0</span></div>
+                <div class="currency-pill" style="color:#f472b6;">💎 <span id="gemsDisplay">0</span></div>
+                <div class="currency-pill" style="color:#38bdf8;">💠 <span id="creditsDisplay">0</span></div>
+                <div class="currency-pill" style="color:#e879f9;">⚡ <span id="ppDisplay">0</span></div>
+                <div class="currency-pill" style="color:#fb923c;">🏆 <span id="totalTrophiesDisplay">0</span></div>
+            </div>
+        </div>
+
+        <!-- Orta Savaşçı Vitrini -->
+        <div class="lobby-center">
+            <div class="active-mode-banner">
+                <span id="activeModeBadge" class="badge-chip" style="color:#facc15;">💎 Elmas Kapmaca</span>
+                <span style="color:#64748b;">•</span>
+                <span id="activeMapBadge" class="badge-chip" style="color:#38bdf8;">🗺️ Kristal Kanyon</span>
+            </div>
+
+            <div class="showcase-stage">
+                <div style="display:flex; gap:6px; align-items:center;">
+                    <span id="selectedRarityBadge" class="rarity-pill">BAŞLANGIÇ</span>
+                    <span id="selectedPrestigeBadge" class="prestige-badge hidden">👑 PRESTİJ (+10%)</span>
+                </div>
+                <canvas id="showcaseCanvas" width="148" height="148"></canvas>
+                <div id="selectedName" class="brawl-outline" style="font-size:21px; color:#fff;">SHELLY</div>
+                <div id="selectedSubLine" style="font-size:11.5px; color:#cbd5e1; font-weight:800;">Sv. 1 • 🏆 0 / 1000 Kupa • Klasik</div>
+            </div>
+
+            <div class="quick-stats-row">
+                <div class="quick-stat-box">
+                    <div class="quick-stat-label">❤️ CAN</div>
+                    <div id="statHpText" class="quick-stat-val">3800</div>
+                </div>
+                <div class="quick-stat-box">
+                    <div class="quick-stat-label">⚔️ HASAR</div>
+                    <div id="statDmgText" class="quick-stat-val">320x5</div>
+                </div>
+                <div class="quick-stat-box">
+                    <div class="quick-stat-label">⚡ GÜÇ (E)</div>
+                    <div id="statGadgetText" class="quick-stat-val" style="color:#4ade80; font-size:10.5px;">Hızlı Atılım</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alt Başparmak Dostu 2 Ana Buton -->
+        <div class="lobby-bottom-actions">
+            <button id="openOptionsBtn" class="btn-options-main">
+                <span>⚙️ SEÇENEKLER (Mod, Harita, 109 Savaşçı, Kupa)</span>
+                <span id="claimableBadge" class="hidden" style="background:#ef4444; color:#fff; border:2px solid #000; border-radius:99px; padding:1px 7px; font-size:11px;">!</span>
+            </button>
+            <button id="startBattleBtn" class="btn-battle-main">🔥 SAVAŞA BAŞLA!</button>
+        </div>
+    </div>
+
+    <!-- TEK BUTONA BAĞLI TAM SAYFA SEÇENEKLER MENÜSÜ -->
+    <div id="optionsPage" class="options-page hidden">
+        <div class="options-header">
+            <div>
+                <div class="brawl-outline" style="font-size:17px; color:#facc15;">⚙️ SEÇENEKLER</div>
+                <div style="font-size:10.5px; color:#94a3b8; font-weight:800;">Tüm oyun ayarları, 109 savaşçı ve ödüller tek yerde</div>
+            </div>
+            <button id="closeOptionsBtn" class="btn-back-lobby">✓ TAMAM / LOBİ</button>
+        </div>
+
+        <!-- 4 Üst Sekme -->
+        <div class="options-tabs">
+            <button class="opt-tab-btn active" data-tab="tabModeMap"><span>🎮</span><span>Mod & Harita</span></button>
+            <button class="opt-tab-btn" data-tab="tabBrawlers"><span>🦸</span><span>Savaşçılar (109)</span></button>
+            <button class="opt-tab-btn" data-tab="tabUpgrade"><span>⚔️</span><span>Geliştir & Kostüm</span></button>
+            <button class="opt-tab-btn" data-tab="tabTrophy"><span>🏆</span><span>Kupa Yolu</span></button>
+        </div>
+
+        <!-- Kaydırılabilir Sekme İçeriği -->
+        <div class="options-scroll-body">
+            <!-- SEKME 1: MOD & HARİTA -->
+            <div id="tabModeMap" class="opt-tab-panel">
+                <div class="section-heading"><span>🎮 OYUN MODU SEÇ</span></div>
+                <div class="mobile-card-stack" id="modeListContainer">
+                    <div class="mode-card active" data-mode="gemgrab">
+                        <div class="mode-header">
+                            <span class="mode-title brawl-outline">💎 Elmas Kapmaca (3v3)</span>
+                            <span class="mode-reward-tag">+40🏆 +120🪙 +60💠</span>
+                        </div>
+                        <p class="mode-desc">Ortadaki madenden 10 elmas topla ve 15 saniyelik geri sayımı koru.</p>
+                    </div>
+                    <div class="mode-card" data-mode="showdown">
+                        <div class="mode-header">
+                            <span class="mode-title brawl-outline">☠️ Tek Hesaplaşma (Solo)</span>
+                            <span class="mode-reward-tag">+55🏆 +180🪙 +100💠</span>
+                        </div>
+                        <p class="mode-desc">6 kişi arasında güç sandıklarını kır, daralan zehir gazında son kalan ol!</p>
+                    </div>
+                    <div class="mode-card" data-mode="bounty">
+                        <div class="mode-header">
+                            <span class="mode-title brawl-outline">⭐ Yıldız Avı (3v3 - 90 Sn)</span>
+                            <span class="mode-reward-tag">+45🏆 +150🪙 +80💠</span>
+                        </div>
+                        <p class="mode-desc">Rakip eledikçe yıldız kazan; 90 saniye sonunda en çok yıldızı olan kazanır.</p>
+                    </div>
+                    <div class="mode-card" data-mode="brawlball">
+                        <div class="mode-header">
+                            <span class="mode-title brawl-outline">⚽ Savaş Topu (3v3 - 2 Gol)</span>
+                            <span class="mode-reward-tag">+50🏆 +160🪙 +85💠</span>
+                        </div>
+                        <p class="mode-desc">Topu rakip kaleye sürükle veya ŞUT / ATEŞ ile gol at! 2 gol atan kazanır.</p>
+                    </div>
+                    <div class="mode-card" data-mode="heist">
+                        <div class="mode-header">
+                            <span class="mode-title brawl-outline">🏦 Kasa Soygunu (3v3)</span>
+                            <span class="mode-reward-tag">+50🏆 +165🪙 +90💠</span>
+                        </div>
+                        <p class="mode-desc">Kendi kasanı savunurken rakip takımın dev kasasını ilk yok eden ol!</p>
+                    </div>
+                </div>
+
+                <div class="section-heading" style="margin-top:14px;">
+                    <span>🗺️ HARİTA SEÇ (ELMASLI ARENALAR)</span>
+                </div>
+                <div class="mobile-card-stack" id="mapsGrid"></div>
+            </div>
+
+            <!-- SEKME 2: 109 SAVAŞÇI -->
+            <div id="tabBrawlers" class="opt-tab-panel hidden">
+                <div class="section-heading">
+                    <span>🦸 SAVAŞÇI SEÇ (<span id="brawlerCountLabel">109</span>)</span>
+                    <span id="unlockedCountLabel" style="font-size:11.5px; color:#4ade80;">9/109 Açık</span>
+                </div>
+                <input id="brawlerSearchInput" type="text" class="search-input" placeholder="İsim veya sınıf ara (örn. Shelly, Burger, Leon)...">
+                <div class="filter-scroll-row" style="margin-top:8px; margin-bottom:8px;">
+                    <button class="filter-btn active" data-filter="ALL">Tümü</button>
+                    <button class="filter-btn" data-filter="UNLOCKED">Açık</button>
+                    <button class="filter-btn" data-filter="FOOD">🍔 Yemekler (Bedava)</button>
+                    <button class="filter-btn" data-filter="Ender">Ender</button>
+                    <button class="filter-btn" data-filter="Süper Ender">Süper Ender</button>
+                    <button class="filter-btn" data-filter="Destansı">Destansı</button>
+                    <button class="filter-btn" data-filter="Gizemli">Gizemli</button>
+                    <button class="filter-btn" data-filter="Efsanevi">Efsanevi</button>
+                </div>
+                <div class="brawler-grid-mobile" id="brawlerList"></div>
+            </div>
+
+            <!-- SEKME 3: GELİŞTİR & KOSTÜM -->
+            <div id="tabUpgrade" class="opt-tab-panel hidden">
+                <div class="upgrade-summary-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span id="upgBrawlerTitle" class="brawl-outline" style="font-size:17px; color:#facc15;">SHELLY • Sv. 1</span>
+                        <span id="upgTrophyTag" style="font-size:12px; font-weight:900; color:#fb923c;">🏆 0 / 1000</span>
+                    </div>
+                    <div id="upgSuperDesc" style="font-size:11.5px; color:#cbd5e1; font-weight:700;"></div>
+
+                    <div id="unlockBox" class="hidden">
+                        <button id="unlockBrawlerBtn" class="btn-action" style="background:linear-gradient(180deg,#38bdf8,#0284c7); color:#fff;">Kilidi Aç</button>
+                    </div>
+
+                    <div id="upgradeBox" style="display:flex; flex-direction:column; gap:8px;">
+                        <button id="upgradeBrawlerBtn" class="btn-action">Savaşçı Yükselt</button>
+                        <button id="upgradeWeaponBtn" class="btn-action" style="background:linear-gradient(180deg,#fbbf24,#d97706);">Silah Yükselt</button>
+                    </div>
+                </div>
+
+                <div class="section-heading" style="margin-top:12px;"><span>⚔️ SİLAH SEÇİMİ</span></div>
+                <div class="mobile-card-stack" id="weaponList"></div>
+
+                <div class="section-heading" style="margin-top:12px;"><span>🎨 KOSTÜMLER</span></div>
+                <div class="mobile-card-stack" id="skinList"></div>
+            </div>
+
+            <!-- SEKME 4: KUPA YOLU -->
+            <div id="tabTrophy" class="opt-tab-panel hidden">
+                <div class="upgrade-summary-card">
+                    <div class="brawl-outline" style="font-size:17px; color:#fb923c;">🏆 KUPA YOLU İLERLEMESİ</div>
+                    <div style="font-size:12px; color:#e2e8f0; font-weight:800;">
+                        Toplam Kupa Yolu Puanın: <span id="modalTrophyPoints" style="color:#facc15; font-size:15px;">0</span> 🏆
+                    </div>
+                    <div style="font-size:11px; color:#94a3b8; font-weight:700;">
+                        • Savaş kazandıkça Kupa Yolu puanın artar (kaybettiğinde düşmez).<br>
+                        • Herhangi bir savaşçıyı 1000 Kupaya ulaştırdığında 👑 PRESTİJ ve +10% kalıcı güç kazanırsın!
+                    </div>
+                </div>
+                <div class="mobile-card-stack" id="trophyRoadList" style="margin-top:10px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- OYUN İÇİ HUD -->
+    <div id="gameHud" class="hud-top hidden">
+        <div class="hud-box">
+            <div>
+                <div style="font-size:9px; color:#94a3b8; font-weight:800;"><span id="leftModeIcon">💎</span> <span id="leftModeLabel">MAVİ</span></div>
+                <div id="leftModeValue" class="brawl-outline" style="font-size:16px; color:#38bdf8;">0</div>
+            </div>
+            <div id="rightHudBox" style="border-left:2px solid #334155; padding-left:8px;">
+                <div style="font-size:9px; color:#94a3b8; font-weight:800;"><span id="rightModeIcon">💎</span> <span id="rightModeLabel">KIRMIZI</span></div>
+                <div id="rightModeValue" class="brawl-outline" style="font-size:16px; color:#fb7185;">0</div>
+            </div>
+            <div style="border-left:2px solid #334155; padding-left:8px;">
+                <div id="centerTimerLabel" style="font-size:9px; color:#facc15; font-weight:800;">HEDEF</div>
+                <div id="centerTimerValue" class="brawl-outline" style="font-size:13px; color:#fff;">10 ELMAS</div>
+            </div>
+            <div style="border-left:2px solid #334155; padding-left:8px;">
+                <div style="font-size:9px; color:#f472b6; font-weight:800;">ELMAS</div>
+                <div id="mapBonusGemsHud" class="brawl-outline" style="font-size:13px; color:#f472b6;">💎 0</div>
+            </div>
+        </div>
+
+        <div class="hud-box" style="gap:6px;">
+            <span id="hudStatusText" style="font-size:11px; font-weight:900; color:#4ade80;">HAZIR</span>
+            <button id="exitMatchBtn" style="min-height:32px; background:#ef4444; color:#fff; border:2px solid #000; border-radius:8px; padding:3px 9px; font-size:11px; font-weight:900; cursor:pointer;">Çıkış</button>
+        </div>
+    </div>
+
+    <!-- DOKUNMATİK / EKRAN KONTROLLERİ -->
+    <div id="touchControls" class="touch-controls hidden">
+        <div id="joystickBase">
+            <div id="joystickKnob"></div>
+        </div>
+        <div class="action-pad">
+            <button id="shootBallBtn" class="pad-btn hidden">ŞUT<br>(F)</button>
+            <button id="gadgetBtn" class="pad-btn">GÜÇ<br>(E)</button>
+            <button id="superBtn" class="pad-btn">SÜPER</button>
+            <button id="fireBtn" class="pad-btn">ATEŞ</button>
+        </div>
+    </div>
+
+    <!-- MAÇ SONU EKRANI -->
+    <div id="gameOverScreen" class="modal-backdrop hidden">
+        <div class="modal-card">
+            <div id="resultTitle" class="brawl-outline" style="font-size:30px; color:#4ade80;">ZAFER!</div>
+            <div id="resultSub" style="font-size:12px; color:#cbd5e1; font-weight:800; margin-top:4px;"></div>
+
+            <div class="reward-grid">
+                <div>
+                    <div style="font-size:9.5px; color:#94a3b8; font-weight:800;">SAVAŞÇI KUPASI</div>
+                    <div id="rewardTrophyText" class="brawl-outline" style="font-size:16px; color:#fb923c;">+40 🏆</div>
+                </div>
+                <div>
+                    <div style="font-size:9.5px; color:#94a3b8; font-weight:800;">KAZANILAN ELMAS</div>
+                    <div id="rewardGemsText" class="brawl-outline" style="font-size:16px; color:#f472b6;">+0 💎</div>
+                </div>
+                <div>
+                    <div style="font-size:9.5px; color:#94a3b8; font-weight:800;">KAZANILAN ALTIN</div>
+                    <div id="rewardGoldText" class="brawl-outline" style="font-size:16px; color:#facc15;">+120 🪙</div>
+                </div>
+                <div>
+                    <div style="font-size:9.5px; color:#94a3b8; font-weight:800;">KREDİ & GÜÇ PUANI</div>
+                    <div id="rewardCreditsText" class="brawl-outline" style="font-size:15px; color:#38bdf8;">+60💠 +40⚡</div>
+                </div>
+            </div>
+
+            <div style="display:flex; gap:8px;">
+                <button id="playAgainBtn" class="btn-battle-main" style="font-size:15px; min-height:48px;">TEKRAR OYNA</button>
+                <button id="backLobbyBtn" class="btn-options-main" style="font-size:15px; min-height:48px;">LOBİYE DÖN</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DOM REFERANSLARI ---
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const lobbyOverlay = document.getElementById('lobbyOverlay');
+        const optionsPage = document.getElementById('optionsPage');
+        const openOptionsBtn = document.getElementById('openOptionsBtn');
+        const closeOptionsBtn = document.getElementById('closeOptionsBtn');
+        const gameHud = document.getElementById('gameHud');
+        const touchControls = document.getElementById('touchControls');
+        const gameOverScreen = document.getElementById('gameOverScreen');
+
+        const goldDisplay = document.getElementById('goldDisplay');
+        const gemsDisplay = document.getElementById('gemsDisplay');
+        const creditsDisplay = document.getElementById('creditsDisplay');
+        const ppDisplay = document.getElementById('ppDisplay');
+        const totalTrophiesDisplay = document.getElementById('totalTrophiesDisplay');
+        const lobbyUnlockedSummary = document.getElementById('lobbyUnlockedSummary');
+        const claimableBadge = document.getElementById('claimableBadge');
+
+        const activeModeBadge = document.getElementById('activeModeBadge');
+        const activeMapBadge = document.getElementById('activeMapBadge');
+        const showcaseCanvas = document.getElementById('showcaseCanvas');
+        const showcaseCtx = showcaseCanvas.getContext('2d');
+        const selectedRarityBadge = document.getElementById('selectedRarityBadge');
+        const selectedPrestigeBadge = document.getElementById('selectedPrestigeBadge');
+        const selectedNameEl = document.getElementById('selectedName');
+        const selectedSubLine = document.getElementById('selectedSubLine');
+        const statHpText = document.getElementById('statHpText');
+        const statDmgText = document.getElementById('statDmgText');
+        const statGadgetText = document.getElementById('statGadgetText');
+        const startBattleBtn = document.getElementById('startBattleBtn');
+
+        const brawlerListEl = document.getElementById('brawlerList');
+        const brawlerSearchInput = document.getElementById('brawlerSearchInput');
+        const brawlerCountLabel = document.getElementById('brawlerCountLabel');
+        const unlockedCountLabel = document.getElementById('unlockedCountLabel');
+        const weaponListEl = document.getElementById('weaponList');
+        const skinListEl = document.getElementById('skinList');
+        const mapsGrid = document.getElementById('mapsGrid');
+
+        const upgBrawlerTitle = document.getElementById('upgBrawlerTitle');
+        const upgTrophyTag = document.getElementById('upgTrophyTag');
+        const upgSuperDesc = document.getElementById('upgSuperDesc');
+        const unlockBox = document.getElementById('unlockBox');
+        const unlockBrawlerBtn = document.getElementById('unlockBrawlerBtn');
+        const upgradeBox = document.getElementById('upgradeBox');
+        const upgradeBrawlerBtn = document.getElementById('upgradeBrawlerBtn');
+        const upgradeWeaponBtn = document.getElementById('upgradeWeaponBtn');
+
+        const trophyRoadList = document.getElementById('trophyRoadList');
+        const modalTrophyPoints = document.getElementById('modalTrophyPoints');
+
+        const leftModeIcon = document.getElementById('leftModeIcon');
+        const leftModeLabel = document.getElementById('leftModeLabel');
+        const leftModeValue = document.getElementById('leftModeValue');
+        const rightHudBox = document.getElementById('rightHudBox');
+        const rightModeIcon = document.getElementById('rightModeIcon');
+        const rightModeLabel = document.getElementById('rightModeLabel');
+        const rightModeValue = document.getElementById('rightModeValue');
+        const centerTimerLabel = document.getElementById('centerTimerLabel');
+        const centerTimerValue = document.getElementById('centerTimerValue');
+        const mapBonusGemsHud = document.getElementById('mapBonusGemsHud');
+        const hudStatusText = document.getElementById('hudStatusText');
+        const exitMatchBtn = document.getElementById('exitMatchBtn');
+
+        const joystickBase = document.getElementById('joystickBase');
+        const joystickKnob = document.getElementById('joystickKnob');
+        const shootBallBtn = document.getElementById('shootBallBtn');
+        const fireBtn = document.getElementById('fireBtn');
+        const superBtn = document.getElementById('superBtn');
+        const gadgetBtn = document.getElementById('gadgetBtn');
+
+        const resultTitle = document.getElementById('resultTitle');
+        const resultSub = document.getElementById('resultSub');
+        const rewardTrophyText = document.getElementById('rewardTrophyText');
+        const rewardGemsText = document.getElementById('rewardGemsText');
+        const rewardGoldText = document.getElementById('rewardGoldText');
+        const rewardCreditsText = document.getElementById('rewardCreditsText');
+        const playAgainBtn = document.getElementById('playAgainBtn');
+        const backLobbyBtn = document.getElementById('backLobbyBtn');
+
+        // --- SABİTLER & YARDIMCI FONKSİYONLAR ---
+        const ARENA_W = 3200;
+        const ARENA_H = 2200;
+        const GEM_MINE = { x: ARENA_W / 2, y: ARENA_H / 2, radius: 56 };
+        const STORAGE_KEY = 'star_wars_era_save_v1';
+
+        function clamp(v, min, max) {
+            return Math.max(min, Math.min(max, v));
+        }
+
+        function safeNum(v, fallback = 0) {
+            return (typeof v === 'number' && Number.isFinite(v)) ? v : fallback;
+        }
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        const MODE_LABELS = {
+            gemgrab: '💎 Elmas Kapmaca (3v3)',
+            showdown: '☠️ Tek Hesaplaşma',
+            bounty: '⭐ Yıldız Avı (3v3)',
+            brawlball: '⚽ Savaş Topu (3v3)',
+            heist: '🏦 Kasa Soygunu (3v3)'
+        };
+
+        // --- HARİTALAR MENÜSÜ ---
+        const ARENA_MAPS = {
+            crystal_canyon: {
+                id: 'crystal_canyon',
+                name: 'Kristal Kanyon',
+                floorA: '#d99b5d',
+                floorB: '#cf8e4f',
+                wallStone: '#64748b',
+                wallCrate: '#d97706',
+                bushColor: '#22c55e',
+                bonusGems: 12,
+                gemSpots: [
+                    { x: 1080, y: 580 }, { x: 2120, y: 580 },
+                    { x: 1080, y: 1620 }, { x: 2120, y: 1620 },
+                    { x: 1600, y: 380 }, { x: 1600, y: 1820 }
+                ],
+                desc: 'Geniş siperli çöl vadisi; 6 noktasında bonus elmaslar belirir.'
+            },
+            emerald_jungle: {
+                id: 'emerald_jungle',
+                name: 'Zümrüt Orman',
+                floorA: '#65a30d',
+                floorB: '#4d7c0f',
+                wallStone: '#475569',
+                wallCrate: '#b45309',
+                bushColor: '#15803d',
+                bonusGems: 18,
+                gemSpots: [
+                    { x: 760, y: 520 }, { x: 2440, y: 520 },
+                    { x: 760, y: 1680 }, { x: 2440, y: 1680 },
+                    { x: 1220, y: 1100 }, { x: 1980, y: 1100 },
+                    { x: 1600, y: 680 }, { x: 1600, y: 1520 }
+                ],
+                desc: 'Yoğun çalılıklar ve gizli geçitler; bol elmaslı orman arenası.'
+            },
+            frost_citadel: {
+                id: 'frost_citadel',
+                name: 'Buzul Kalesi',
+                floorA: '#bae6fd',
+                floorB: '#7dd3fc',
+                wallStone: '#3b82f6',
+                wallCrate: '#0284c7',
+                bushColor: '#34d399',
+                bonusGems: 25,
+                gemSpots: [
+                    { x: 950, y: 550 }, { x: 2250, y: 550 },
+                    { x: 950, y: 1650 }, { x: 2250, y: 1650 },
+                    { x: 1600, y: 360 }, { x: 1600, y: 1840 },
+                    { x: 1350, y: 1100 }, { x: 1850, y: 1100 }
+                ],
+                desc: 'Açık çatışma koridorları ve yüksek elmas ganimetli buz sahası.'
+            },
+            magma_core: {
+                id: 'magma_core',
+                name: 'Magma Çekirdeği',
+                floorA: '#7f1d1d',
+                floorB: '#5c1414',
+                wallStone: '#334155',
+                wallCrate: '#ea580c',
+                bushColor: '#eab308',
+                bonusGems: 35,
+                gemSpots: [
+                    { x: 840, y: 640 }, { x: 2360, y: 640 },
+                    { x: 840, y: 1560 }, { x: 2360, y: 1560 },
+                    { x: 1600, y: 740 }, { x: 1600, y: 1460 },
+                    { x: 1180, y: 1100 }, { x: 2020, y: 1100 }
+                ],
+                desc: 'En değerli arena; merkez ve çevresinde 35 elmasa varan ganimet!'
+            }
+        };
+
+        // --- KOSTÜM TANIMLARI ---
+        const SKIN_DEFS = [
+            { id: 'classic', name: 'Klasik', cost: 0, desc: 'Orijinal savaşçı görünümü.' },
+            { id: 'gold_mecha', name: 'Altın Mecha', cost: 300, desc: 'Parlak altın zırh ve altın mermiler.' },
+            { id: 'cyber_neon', name: 'Siber Neon', cost: 550, desc: 'Neon mavi-mor siber zırh ve plazma atışları.' },
+            { id: 'dark_lord', name: 'Karanlık Lord', cost: 900, desc: 'Kızıl-siyah efsanevi zırh ve alevli mermiler.' }
+        ];
+
+        // --- NADİRLİK & 109 SAVAŞÇI VERİTABANI ---
+        const RARITY_STYLES = {
+            'Başlangıç': { color: '#38bdf8', cost: 0 },
+            'Ender': { color: '#4ade80', cost: 120 },
+            'Süper Ender': { color: '#60a5fa', cost: 260 },
+            'Destansı': { color: '#c084fc', cost: 480 },
+            'Gizemli': { color: '#f43f5e', cost: 750 },
+            'Efsanevi': { color: '#facc15', cost: 1100 }
+        };
+
+        const CORE_BRAWLERS = {
+            shelly: {
+                id: 'shelly', name: 'Shelly', rarity: 'Başlangıç', role: 'Savaşçı',
+                baseHp: 3800, baseDmg: 320, speed: 255, radius: 22,
+                bodyColor: '#ec4899', accentColor: '#facc15', hairColor: '#7e22ce', accessory: 'bandana',
+                gadgetName: 'Hızlı Atılım', gadgetDesc: 'Nişan yönüne atılır ve +1 mermi doldurur.',
+                superName: 'Süper Saçma Dalgası', superDesc: 'Duvarları yıkan ve düşmanları iten 7li dev patlama.',
+                weapons: [
+                    { id: 'double_barrel', name: 'Çift Namlulu Pompalı', desc: 'Geniş 5li saçma atışı.', pellets: 5, spread: 0.44, bulletSpeed: 640, bulletRange: 440, reloadTime: 1.35, fireInterval: 0.28, bulletRadius: 6.5, dmgMult: 1.0, weaponType: 'spread' },
+                    { id: 'slug_choke', name: 'Sıkı Şok Namlusu', desc: 'Dar konide yüksek delici hasar.', pellets: 3, spread: 0.14, bulletSpeed: 760, bulletRange: 500, reloadTime: 1.45, fireInterval: 0.32, bulletRadius: 7.5, dmgMult: 1.25, weaponType: 'pierce' }
+                ]
+            },
+            brock: {
+                id: 'brock', name: 'Brock', rarity: 'Ender', role: 'Keskin Nişancı',
+                baseHp: 3100, baseDmg: 1160, speed: 245, radius: 21,
+                bodyColor: '#f97316', accentColor: '#fde047', hairColor: '#eab308', accessory: 'glasses',
+                gadgetName: 'Roket Zıplayışı', gadgetDesc: 'Roketle sıçrar ve çevredeki rakipleri savurur.',
+                superName: 'Roket Yağmuru', superDesc: 'Hedef bölgeye patlayıcı roketler indirir.',
+                weapons: [
+                    { id: 'quad_launcher', name: 'Dörtlü Roketatar', desc: 'Uzun menzilli patlayıcı roket.', pellets: 1, spread: 0.02, bulletSpeed: 780, bulletRange: 660, reloadTime: 1.65, fireInterval: 0.35, bulletRadius: 9, dmgMult: 1.0, weaponType: 'explosive' },
+                    { id: 'plasma_cannon', name: 'Termal Lazer Topu', desc: 'Çok hızlı ışın atışı.', pellets: 1, spread: 0.01, bulletSpeed: 920, bulletRange: 700, reloadTime: 1.55, fireInterval: 0.3, bulletRadius: 7, dmgMult: 1.08, weaponType: 'normal' }
+                ]
+            },
+            elprimo: {
+                id: 'elprimo', name: 'El Primo', rarity: 'Süper Ender', role: 'Ağır Siklet',
+                baseHp: 6200, baseDmg: 420, speed: 270, radius: 25,
+                bodyColor: '#2563eb', accentColor: '#facc15', hairColor: '#1e3a8a', accessory: 'mask',
+                gadgetName: 'Meteor Kalkanı', gadgetDesc: '3 saniye %60 hasar azaltması kazanır.',
+                superName: 'Uçan Dirsek', superDesc: 'Hedefe zıplayıp indiği yerde alan hasarı vurur.',
+                weapons: [
+                    { id: 'flame_fists', name: 'Alevli Yumruklar', desc: 'Yakın mesafede 4lü yumruk kombosu.', pellets: 4, spread: 0.32, bulletSpeed: 540, bulletRange: 275, reloadTime: 1.05, fireInterval: 0.18, bulletRadius: 8.5, dmgMult: 1.0, weaponType: 'close_bonus' },
+                    { id: 'seismic_gauntlets', name: 'Sismik Eldivenler', desc: 'Rakipleri yavaşlatan ağır darbeler.', pellets: 3, spread: 0.26, bulletSpeed: 560, bulletRange: 300, reloadTime: 1.15, fireInterval: 0.22, bulletRadius: 9.5, dmgMult: 1.12, weaponType: 'slow' }
+                ]
+            },
+            spike: {
+                id: 'spike', name: 'Spike', rarity: 'Efsanevi', role: 'Kontrolcü',
+                baseHp: 3300, baseDmg: 640, speed: 250, radius: 21,
+                bodyColor: '#22c55e', accentColor: '#a855f7', hairColor: '#15803d', accessory: 'crown',
+                gadgetName: 'İyileştirici Diken', gadgetDesc: 'Diken saçar ve kendi canını +1200 yeniler.',
+                superName: 'Dikenli Çember', superDesc: 'Geniş alanda hasar ve yavaşlatma bölgesi açar.',
+                weapons: [
+                    { id: 'cactus_grenade', name: 'Dikenli Kaktüs Bombası', desc: 'Çarpınca diken saçar.', pellets: 1, spread: 0.03, bulletSpeed: 650, bulletRange: 530, reloadTime: 1.5, fireInterval: 0.3, bulletRadius: 9, dmgMult: 1.0, weaponType: 'spike_split' },
+                    { id: 'spore_pod', name: 'Zehirli Spor Kapsülü', desc: 'Rakipleri zehirleyen diken atışı.', pellets: 2, spread: 0.16, bulletSpeed: 680, bulletRange: 540, reloadTime: 1.45, fireInterval: 0.28, bulletRadius: 7.5, dmgMult: 0.92, weaponType: 'poison' }
+                ]
+            },
+            crow: {
+                id: 'crow', name: 'Crow', rarity: 'Efsanevi', role: 'Suikastçı',
+                baseHp: 3000, baseDmg: 420, speed: 295, radius: 20,
+                bodyColor: '#334155', accentColor: '#a855f7', hairColor: '#0f172a', accessory: 'hood',
+                gadgetName: 'Zehir Patlaması', gadgetDesc: 'Zehirli rakipleri yavaşlatır ve ek hasar verir.',
+                superName: 'Hava Saldırısı', superDesc: 'Zıplayıp 10 zehirli hançer fırlatır.',
+                weapons: [
+                    { id: 'venom_daggers', name: 'Zehirli Hançerler', desc: '3lü zehirli hançer atışı.', pellets: 3, spread: 0.24, bulletSpeed: 760, bulletRange: 540, reloadTime: 1.25, fireInterval: 0.24, bulletRadius: 6, dmgMult: 1.0, weaponType: 'poison' },
+                    { id: 'twin_fangs', name: 'Çift Zehir Bıçağı', desc: 'Hızlı ve delici hançerler.', pellets: 2, spread: 0.1, bulletSpeed: 840, bulletRange: 570, reloadTime: 1.2, fireInterval: 0.2, bulletRadius: 6.5, dmgMult: 1.15, weaponType: 'pierce' }
+                ]
+            },
+            leon: {
+                id: 'leon', name: 'Leon', rarity: 'Efsanevi', role: 'Suikastçı',
+                baseHp: 3500, baseDmg: 560, speed: 290, radius: 21,
+                bodyColor: '#f59e0b', accentColor: '#10b981', hairColor: '#b45309', accessory: 'hood',
+                gadgetName: 'Duman Bombası', gadgetDesc: '3.5 sn görünmez olur ve hızlanır.',
+                superName: 'Gölge Gizliliği', superDesc: '5 sn boyunca tamamen görünmez olur.',
+                weapons: [
+                    { id: 'spinner_blades', name: 'Dönen Yıldız Bıçaklar', desc: 'Yakından çok yüksek hasar verir.', pellets: 4, spread: 0.28, bulletSpeed: 750, bulletRange: 520, reloadTime: 1.3, fireInterval: 0.25, bulletRadius: 7, dmgMult: 1.0, weaponType: 'close_bonus' },
+                    { id: 'shuriken_fan', name: 'Yıldız Yelpazesi', desc: 'Geniş menzilli hızlı bıçaklar.', pellets: 3, spread: 0.2, bulletSpeed: 820, bulletRange: 560, reloadTime: 1.35, fireInterval: 0.24, bulletRadius: 6.5, dmgMult: 1.05, weaponType: 'normal' }
+                ]
+            }
+        };
+
+        const FOOD_BRAWLERS = {
+            burger_king: {
+                id: 'burger_king', name: '🍔 Kral Burger', rarity: 'Başlangıç', isFood: true, foodType: 'burger', role: 'Yemek • Ağır Siklet',
+                baseHp: 5800, baseDmg: 480, speed: 260, radius: 24,
+                bodyColor: '#d97706', accentColor: '#facc15', hairColor: '#92400e', accessory: 'crown',
+                gadgetName: 'Susamlı Atılım', gadgetDesc: 'İleri atılır ve +1 mermi doldurur.',
+                superName: 'Erimiş Peynir Şoku', superDesc: 'Geniş alanda ağır hasar ve geri itme vurur.',
+                weapons: [
+                    { id: 'patty_cannon', name: 'Çift Katlı Köfte Topu', desc: 'Ağır köfte atışları.', pellets: 3, spread: 0.24, bulletSpeed: 620, bulletRange: 380, reloadTime: 1.3, fireInterval: 0.25, bulletRadius: 9, dmgMult: 1.0, weaponType: 'close_bonus' },
+                    { id: 'cheddar_blast', name: 'Çedar Patlaması', desc: 'Rakipleri yavaşlatan peynir atışı.', pellets: 4, spread: 0.34, bulletSpeed: 600, bulletRange: 360, reloadTime: 1.35, fireInterval: 0.26, bulletRadius: 8, dmgMult: 0.95, weaponType: 'slow' }
+                ]
+            },
+            master_pizza: {
+                id: 'master_pizza', name: '🍕 Usta Pizza', rarity: 'Başlangıç', isFood: true, foodType: 'pizza', role: 'Yemek • Atıcı',
+                baseHp: 3400, baseDmg: 720, speed: 250, radius: 21,
+                bodyColor: '#ef4444', accentColor: '#fde047', hairColor: '#b91c1c', accessory: 'bandana',
+                gadgetName: 'Fırın Sıçraması', gadgetDesc: 'Hızla sıçrar ve rakipleri savurur.',
+                superName: 'Dev Zeytinli Pizza', superDesc: 'Büyük hasarlı dev dilim fırlatır.',
+                weapons: [
+                    { id: 'pepperoni_slice', name: 'Sucuklu Dilim Atıcı', desc: 'Sıcak dilim mermiler.', pellets: 2, spread: 0.14, bulletSpeed: 720, bulletRange: 560, reloadTime: 1.4, fireInterval: 0.26, bulletRadius: 8, dmgMult: 1.0, weaponType: 'normal' },
+                    { id: 'chili_crust', name: 'Acı Kenar Dilimi', desc: 'Delici sıcak dilimler.', pellets: 1, spread: 0.04, bulletSpeed: 810, bulletRange: 610, reloadTime: 1.45, fireInterval: 0.3, bulletRadius: 9, dmgMult: 1.2, weaponType: 'pierce' }
+                ]
+            },
+            spicy_taco: {
+                id: 'spicy_taco', name: '🌮 Acı Taco', rarity: 'Başlangıç', isFood: true, foodType: 'taco', role: 'Yemek • Suikastçı',
+                baseHp: 3300, baseDmg: 460, speed: 290, radius: 20,
+                bodyColor: '#f97316', accentColor: '#22c55e', hairColor: '#c2410c', accessory: 'mask',
+                gadgetName: 'Jalapeño Hızı', gadgetDesc: '3 sn görünmez olur ve hızlanır.',
+                superName: 'Meksika Ateşi', superDesc: 'Çevrede alev ve yavaşlatma patlaması yaratır.',
+                weapons: [
+                    { id: 'habanero_shells', name: 'Habanero Kabukları', desc: 'Yakıcı acı sos atışları.', pellets: 4, spread: 0.3, bulletSpeed: 690, bulletRange: 430, reloadTime: 1.25, fireInterval: 0.22, bulletRadius: 6.5, dmgMult: 1.0, weaponType: 'close_bonus' },
+                    { id: 'salsa_stingers', name: 'Salsa İğneleri', desc: 'Yavaşlatan acı atışlar.', pellets: 3, spread: 0.2, bulletSpeed: 740, bulletRange: 470, reloadTime: 1.3, fireInterval: 0.24, bulletRadius: 6.5, dmgMult: 1.05, weaponType: 'slow' }
+                ]
+            },
+            icecream_cone: {
+                id: 'icecream_cone', name: '🍦 Külah Dondurma', rarity: 'Başlangıç', isFood: true, foodType: 'icecream', role: 'Yemek • Kontrolcü',
+                baseHp: 3700, baseDmg: 520, speed: 255, radius: 21,
+                bodyColor: '#f472b6', accentColor: '#38bdf8', hairColor: '#db2777', accessory: 'glasses',
+                gadgetName: 'Buzlu Tazeleme', gadgetDesc: '+1200 can yeniler ve rakipleri yavaşlatır.',
+                superName: 'Kutup Şerbeti', superDesc: 'Geniş alanda dondurucu yavaşlatma ve hasar.',
+                weapons: [
+                    { id: 'triple_scoop', name: 'Üç Top Dondurma', desc: 'Yavaşlatan soğuk toplar.', pellets: 3, spread: 0.22, bulletSpeed: 670, bulletRange: 510, reloadTime: 1.35, fireInterval: 0.26, bulletRadius: 8, dmgMult: 1.0, weaponType: 'slow' },
+                    { id: 'mint_shard', name: 'Naneli Buz Kristali', desc: 'Hızlı buz kristali.', pellets: 2, spread: 0.1, bulletSpeed: 800, bulletRange: 560, reloadTime: 1.3, fireInterval: 0.24, bulletRadius: 7, dmgMult: 1.12, weaponType: 'normal' }
+                ]
+            },
+            samurai_sushi: {
+                id: 'samurai_sushi', name: '🍣 Samuray Suşi', rarity: 'Başlangıç', isFood: true, foodType: 'sushi', role: 'Yemek • Suikastçı',
+                baseHp: 3450, baseDmg: 540, speed: 285, radius: 21,
+                bodyColor: '#fb7185', accentColor: '#1e293b', hairColor: '#0f172a', accessory: 'hood',
+                gadgetName: 'Wasabi Atılımı', gadgetDesc: 'Nişan yönüne atılır ve +1 mermi doldurur.',
+                superName: 'Somon Kasırgası', superDesc: 'Etrafına yüksek hasarlı bıçak dalgası saçar.',
+                weapons: [
+                    { id: 'wasabi_stars', name: 'Wasabi Yıldızları', desc: 'Hızlı ve keskin suşi yıldızları.', pellets: 3, spread: 0.18, bulletSpeed: 790, bulletRange: 510, reloadTime: 1.25, fireInterval: 0.22, bulletRadius: 6.5, dmgMult: 1.0, weaponType: 'pierce' },
+                    { id: 'salmon_roll', name: 'Somon Rulosu', desc: 'Yakın mesafede güçlü vuruş.', pellets: 4, spread: 0.28, bulletSpeed: 680, bulletRange: 410, reloadTime: 1.3, fireInterval: 0.24, bulletRadius: 7.5, dmgMult: 1.05, weaponType: 'close_bonus' }
+                ]
+            },
+            sugar_donut: {
+                id: 'sugar_donut', name: '🍩 Şeker Donut', rarity: 'Başlangıç', isFood: true, foodType: 'donut', role: 'Yemek • Destek',
+                baseHp: 3600, baseDmg: 490, speed: 265, radius: 22,
+                bodyColor: '#ec4899', accentColor: '#a855f7', hairColor: '#9d174d', accessory: 'crown',
+                gadgetName: 'Glazür Kalkanı', gadgetDesc: '3 sn %60 hasar azaltması açar.',
+                superName: 'Şekerleme Patlaması', superDesc: 'Geniş alanda hasar ve geri itme.',
+                weapons: [
+                    { id: 'sprinkle_burst', name: 'Şekerleme Yağmuru', desc: 'Renkli şekerleme atışları.', pellets: 5, spread: 0.36, bulletSpeed: 660, bulletRange: 460, reloadTime: 1.35, fireInterval: 0.26, bulletRadius: 6.5, dmgMult: 1.0, weaponType: 'spread' },
+                    { id: 'caramel_ring', name: 'Karamel Halkası', desc: 'Yavaşlatan tatlı atış.', pellets: 2, spread: 0.14, bulletSpeed: 720, bulletRange: 520, reloadTime: 1.3, fireInterval: 0.25, bulletRadius: 8, dmgMult: 1.1, weaponType: 'slow' }
+                ]
+            },
+            adana_kebab: {
+                id: 'adana_kebab', name: '🍢 Adana Kebap', rarity: 'Başlangıç', isFood: true, foodType: 'kebab', role: 'Yemek • Savaşçı',
+                baseHp: 4600, baseDmg: 680, speed: 265, radius: 22,
+                bodyColor: '#dc2626', accentColor: '#facc15', hairColor: '#7f1d1d', accessory: 'bandana',
+                gadgetName: 'Mangal Sıçraması', gadgetDesc: 'Atılır ve +1 mermi doldurur.',
+                superName: 'Köz Ateşi Dalgası', superDesc: 'Duvarları yıkan ve yakıcı hasar veren dalga.',
+                weapons: [
+                    { id: 'skewer_lance', name: 'Közlenmiş Şiş', desc: 'Delici kebap şişi atışı.', pellets: 1, spread: 0.03, bulletSpeed: 790, bulletRange: 530, reloadTime: 1.35, fireInterval: 0.28, bulletRadius: 8, dmgMult: 1.0, weaponType: 'pierce' },
+                    { id: 'lavash_wrap', name: 'Acılı Lavaş Atışı', desc: 'Geniş ve sıcak atış.', pellets: 3, spread: 0.24, bulletSpeed: 670, bulletRange: 440, reloadTime: 1.35, fireInterval: 0.26, bulletRadius: 7.5, dmgMult: 0.96, weaponType: 'close_bonus' }
+                ]
+            },
+            chilled_watermelon: {
+                id: 'chilled_watermelon', name: '🍉 Buzlu Karpuz', rarity: 'Başlangıç', isFood: true, foodType: 'watermelon', role: 'Yemek • Keskin Nişancı',
+                baseHp: 3250, baseDmg: 1080, speed: 255, radius: 21,
+                bodyColor: '#16a34a', accentColor: '#f43f5e', hairColor: '#14532d', accessory: 'glasses',
+                gadgetName: 'Çekirdek Sıçraması', gadgetDesc: 'Sıçrar ve rakipleri savurur.',
+                superName: 'Karpuz Bumerangı', superDesc: 'Geniş alanda ağır hasar vurur.',
+                weapons: [
+                    { id: 'seed_sniper', name: 'Çekirdek Tüfeği', desc: 'Uzun menzilli yüksek isabetli atış.', pellets: 1, spread: 0.01, bulletSpeed: 910, bulletRange: 690, reloadTime: 1.55, fireInterval: 0.32, bulletRadius: 7.5, dmgMult: 1.0, weaponType: 'pierce' },
+                    { id: 'melon_slice_gun', name: 'Karpuz Dilimi Topu', desc: 'Yavaşlatan serin atış.', pellets: 2, spread: 0.12, bulletSpeed: 760, bulletRange: 580, reloadTime: 1.45, fireInterval: 0.28, bulletRadius: 8.5, dmgMult: 0.92, weaponType: 'slow' }
+                ]
+            }
+        };
+
+        const EXTRA_BRAWLER_NAMES = [
+            'Colt', 'Nita', 'Bull', 'Jessie', 'Dynamike', 'Bo', 'Tick', '8-Bit', 'Emz', 'Stu',
+            'Barley', 'Poco', 'Rosa', 'Rico', 'Darryl', 'Penny', 'Carl', 'Jacky', 'Gus', 'Piper',
+            'Pam', 'Frank', 'Bibi', 'Bea', 'Nani', 'Edgar', 'Griff', 'Grom', 'Bonnie', 'Gale',
+            'Colette', 'Belle', 'Ash', 'Lola', 'Sam', 'Mandy', 'Maisie', 'Hank', 'Pearl', 'Larry',
+            'Angelo', 'Berry', 'Shade', 'Mortis', 'Tara', 'Gene', 'Max', 'Mr. P', 'Sprout', 'Byron',
+            'Squeak', 'Lou', 'Ruffs', 'Buzz', 'Fang', 'Eve', 'Janet', 'Otis', 'Buster', 'Gray',
+            'R-T', 'Willow', 'Doug', 'Chuck', 'Charlie', 'Mico', 'Melodie', 'Lily', 'Clancy', 'Moe',
+            'Juju', 'Ollie', 'Finx', 'Lumi', 'Jae-Yong', 'Sandy', 'Amber', 'Meg', 'Surge', 'Chester',
+            'Cordelius', 'Kit', 'Draco', 'Kenji', 'Kaze', 'Sirius', 'Najia', 'Vortex', 'Blaze', 'Titan',
+            'Nova', 'Specter', 'Volt', 'Chrono', 'Apex'
+        ];
+
+        const ROLES = ['Savaşçı', 'Keskin Nişancı', 'Ağır Siklet', 'Suikastçı', 'Kontrolcü', 'Destek'];
+        const ACCESSORIES = ['bandana', 'glasses', 'mask', 'crown', 'hood', 'horns'];
+        const PALETTES = [
+            ['#3b82f6', '#facc15', '#1d4ed8'],
+            ['#ef4444', '#fde047', '#991b1b'],
+            ['#10b981', '#fef08a', '#065f46'],
+            ['#a855f7', '#f472b6', '#581c87'],
+            ['#f97316', '#38bdf8', '#9a3412'],
+            ['#06b6d4', '#facc15', '#155e75'],
+            ['#ec4899', '#a3e635', '#831843'],
+            ['#6366f1', '#fbbf24', '#312e81']
+        ];
+
+        const BRAWLER_SPECS = { ...CORE_BRAWLERS, ...FOOD_BRAWLERS };
+
+        EXTRA_BRAWLER_NAMES.forEach((rawName, idx) => {
+            const id = `brawler_${idx + 15}_${rawName.toLowerCase().replace(/[^a-z0-9]/g, '_')}`;
+            if (BRAWLER_SPECS[id]) return;
+            const rarityKeys = ['Ender', 'Süper Ender', 'Destansı', 'Gizemli', 'Efsanevi'];
+            const rarity = rarityKeys[idx % rarityKeys.length];
+            const role = ROLES[idx % ROLES.length];
+            const pal = PALETTES[idx % PALETTES.length];
+            const acc = ACCESSORIES[idx % ACCESSORIES.length];
+            const isTank = role === 'Ağır Siklet';
+            const isSniper = role === 'Keskin Nişancı';
+
+            BRAWLER_SPECS[id] = {
+                id,
+                name: rawName,
+                rarity,
+                role,
+                baseHp: isTank ? 5600 + (idx % 5) * 200 : (isSniper ? 3200 + (idx % 4) * 120 : 3700 + (idx % 6) * 160),
+                baseDmg: isSniper ? 1020 + (idx % 4) * 60 : (isTank ? 440 + (idx % 4) * 35 : 540 + (idx % 6) * 45),
+                speed: role === 'Suikastçı' ? 290 : (isTank ? 265 : 255),
+                radius: isTank ? 24 : 21,
+                bodyColor: pal[0],
+                accentColor: pal[1],
+                hairColor: pal[2],
+                accessory: acc,
+                gadgetName: idx % 3 === 0 ? 'Turbo Atılım' : (idx % 3 === 1 ? 'Koruyucu Kalkan' : 'Can Patlaması'),
+                gadgetDesc: idx % 3 === 0 ? 'İleri atılır ve +1 mermi doldurur.' : (idx % 3 === 1 ? '3 sn %60 hasar azaltması sağlar.' : '+1200 can yeniler ve rakipleri savurur.'),
+                superName: 'Mega Patlama',
+                superDesc: 'Duvarları yıkan ve geniş alanda ağır hasar veren dalga.',
+                weapons: [
+                    {
+                        id: `${id}_w1`,
+                        name: `${rawName} Ana Silahı`,
+                        desc: 'Dengeli arena silahı.',
+                        pellets: isSniper ? 1 : (idx % 2 === 0 ? 3 : 2),
+                        spread: isSniper ? 0.02 : 0.22,
+                        bulletSpeed: isSniper ? 880 : 720,
+                        bulletRange: isSniper ? 660 : 510,
+                        reloadTime: 1.35,
+                        fireInterval: 0.25,
+                        bulletRadius: isSniper ? 8 : 7,
+                        dmgMult: 1.0,
+                        weaponType: isSniper ? 'pierce' : (idx % 3 === 0 ? 'slow' : 'normal')
+                    },
+                    {
+                        id: `${id}_w2`,
+                        name: `${rawName} Özel Silahı`,
+                        desc: 'Yüksek isabetli alternatif silah.',
+                        pellets: isSniper ? 1 : 2,
+                        spread: 0.12,
+                        bulletSpeed: 810,
+                        bulletRange: 560,
+                        reloadTime: 1.3,
+                        fireInterval: 0.24,
+                        bulletRadius: 7.5,
+                        dmgMult: 1.12,
+                        weaponType: 'close_bonus'
+                    }
+                ]
+            };
+        });
+
+        const ALL_BRAWLER_IDS = Object.keys(BRAWLER_SPECS);
+
+        // --- KUPA YOLU ÖDÜLLERİ ---
+        const TROPHY_ROAD_MILESTONES = [
+            { id: 'tr_50', trophies: 50, type: 'gold', amount: 250, label: '250 🪙 Altın' },
+            { id: 'tr_120', trophies: 120, type: 'brawler', brawlerId: 'brock', label: '🎯 Savaşçı: Brock' },
+            { id: 'tr_200', trophies: 200, type: 'gems', amount: 15, label: '15 💎 Elmas' },
+            { id: 'tr_300', trophies: 300, type: 'skin', brawlerId: 'shelly', skinId: 'gold_mecha', label: '✨ Shelly: Altın Mecha Kostümü' },
+            { id: 'tr_420', trophies: 420, type: 'brawler', brawlerId: 'elprimo', label: '💪 Savaşçı: El Primo' },
+            { id: 'tr_550', trophies: 550, type: 'credits', amount: 350, label: '350 💠 Kredi' },
+            { id: 'tr_700', trophies: 700, type: 'gems', amount: 30, label: '30 💎 Elmas' },
+            { id: 'tr_850', trophies: 850, type: 'skin', brawlerId: 'elprimo', skinId: 'cyber_neon', label: '⚡ El Primo: Siber Neon Kostümü' },
+            { id: 'tr_1000', trophies: 1000, type: 'brawler', brawlerId: 'spike', label: '🌵 Efsanevi Savaşçı: Spike' },
+            { id: 'tr_1300', trophies: 1300, type: 'gems', amount: 50, label: '50 💎 Elmas' },
+            { id: 'tr_1600', trophies: 1600, type: 'brawler', brawlerId: 'crow', label: '🦅 Efsanevi Savaşçı: Crow' },
+            { id: 'tr_2000', trophies: 2000, type: 'brawler', brawlerId: 'leon', label: '🦎 Efsanevi Savaşçı: Leon' }
+        ];
+
+        // --- KALICI OYUNCU İLERLEMESİ ---
+        function createDefaultProgress() {
+            const brawlers = {};
+            ALL_BRAWLER_IDS.forEach((id) => {
+                const spec = BRAWLER_SPECS[id];
+                const isStarter = id === 'shelly' || spec.isFood === true;
+                brawlers[id] = {
+                    unlocked: isStarter,
+                    level: 1,
+                    trophies: 0,
+                    prestige: false,
+                    selectedWeapon: spec.weapons[0].id,
+                    weaponLevels: {
+                        [spec.weapons[0].id]: 1,
+                        [spec.weapons[1].id]: 1
+                    },
+                    selectedSkin: 'classic',
+                    unlockedSkins: ['classic']
+                };
+            });
+            return {
+                gold: 200,
+                gems: 10,
+                credits: 0,
+                powerPoints: 100,
+                trophyRoadPoints: 0,
+                claimedMilestones: [],
+                selectedBrawler: 'shelly',
+                brawlers
+            };
+        }
+
+        function loadProgress() {
+            const def = createDefaultProgress();
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return def;
+                const parsed = JSON.parse(raw);
+                def.gold = safeNum(parsed.gold, def.gold);
+                def.gems = safeNum(parsed.gems, def.gems);
+                def.credits = safeNum(parsed.credits, def.credits);
+                def.powerPoints = safeNum(parsed.powerPoints, def.powerPoints);
+                def.trophyRoadPoints = safeNum(parsed.trophyRoadPoints, def.trophyRoadPoints);
+                def.claimedMilestones = Array.isArray(parsed.claimedMilestones) ? parsed.claimedMilestones : [];
+                if (parsed.selectedBrawler && BRAWLER_SPECS[parsed.selectedBrawler]) {
+                    def.selectedBrawler = parsed.selectedBrawler;
+                }
+                if (parsed.brawlers && typeof parsed.brawlers === 'object') {
+                    ALL_BRAWLER_IDS.forEach((id) => {
+                        const savedB = parsed.brawlers[id];
+                        if (!savedB) return;
+                        const spec = BRAWLER_SPECS[id];
+                        def.brawlers[id].unlocked = Boolean(savedB.unlocked || id === 'shelly' || spec.isFood);
+                        def.brawlers[id].level = clamp(safeNum(savedB.level, 1), 1, 11);
+                        def.brawlers[id].trophies = Math.max(0, safeNum(savedB.trophies, 0));
+                        def.brawlers[id].prestige = Boolean(savedB.prestige || def.brawlers[id].trophies >= 1000);
+                        if (savedB.selectedWeapon) def.brawlers[id].selectedWeapon = savedB.selectedWeapon;
+                        if (savedB.weaponLevels) {
+                            def.brawlers[id].weaponLevels = { ...def.brawlers[id].weaponLevels, ...savedB.weaponLevels };
+                        }
+                        if (savedB.selectedSkin) def.brawlers[id].selectedSkin = savedB.selectedSkin;
+                        if (Array.isArray(savedB.unlockedSkins)) {
+                            def.brawlers[id].unlockedSkins = Array.from(new Set(['classic', ...savedB.unlockedSkins]));
+                        }
+                    });
+                }
+            } catch (e) {
+                console.warn('Kayıt okunamadı:', e);
+            }
+            return def;
+        }
+
+        let playerProgress = loadProgress();
+
+        function saveProgress() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(playerProgress));
+            } catch (e) {
+                console.warn('Kayıt yazılamadı:', e);
+            }
+        }
+
+        function getSkinPalette(spec, skinId) {
+            if (skinId === 'gold_mecha') return { body: '#facc15', accent: '#ffffff', hair: '#b45309', bullet: '#fde047' };
+            if (skinId === 'cyber_neon') return { body: '#06b6d4', accent: '#e879f9', hair: '#1e1b4b', bullet: '#38bdf8' };
+            if (skinId === 'dark_lord') return { body: '#1e293b', accent: '#ef4444', hair: '#7f1d1d', bullet: '#f43f5e' };
+            return { body: spec.bodyColor, accent: spec.accentColor, hair: spec.hairColor, bullet: spec.accentColor };
+        }
+
+        function computeEffectiveStats(brawlerId) {
+            const spec = BRAWLER_SPECS[brawlerId];
+            const state = playerProgress.brawlers[brawlerId];
+            const weapon = spec.weapons.find(w => w.id === state.selectedWeapon) || spec.weapons[0];
+            const wLevel = clamp(safeNum(state.weaponLevels[weapon.id], 1), 1, 5);
+            const bLevel = clamp(safeNum(state.level, 1), 1, 11);
+            const prestigeMult = state.prestige ? 1.10 : 1.0;
+
+            const levelMult = 1 + (bLevel - 1) * 0.10;
+            const weaponDmgMult = 1 + (wLevel - 1) * 0.08;
+            const weaponSpeedMult = 1 + (wLevel - 1) * 0.04;
+            const weaponReloadMult = Math.max(0.72, 1 - (wLevel - 1) * 0.05);
+
+            return {
+                spec,
+                state,
+                weapon,
+                wLevel,
+                bLevel,
+                maxHp: Math.round(spec.baseHp * levelMult * prestigeMult),
+                damage: Math.round(spec.baseDmg * weapon.dmgMult * levelMult * weaponDmgMult * prestigeMult),
+                speed: Math.round(spec.speed * prestigeMult),
+                bulletSpeed: Math.round(weapon.bulletSpeed * weaponSpeedMult),
+                bulletRange: Math.round(weapon.bulletRange * (1 + (wLevel - 1) * 0.03)),
+                reloadTime: +(weapon.reloadTime * weaponReloadMult).toFixed(2),
+                fireInterval: weapon.fireInterval,
+                pellets: weapon.pellets,
+                spread: weapon.spread,
+                bulletRadius: weapon.bulletRadius,
+                weaponType: weapon.weaponType
+            };
+        }
+
+        // --- 2.5D VEKTÖR SAVAŞÇI ÇİZİM MOTORU ---
+        function drawCharacterVisual(targetCtx, spec, skinId, angle, walkPhase, recoil, hasSuper, hitFlash, radius) {
+            const pal = getSkinPalette(spec, skinId || 'classic');
+            const wobble = Math.sin(walkPhase) * 0.09;
+
+            targetCtx.save();
+            targetCtx.rotate(wobble);
+
+            targetCtx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+            targetCtx.beginPath();
+            targetCtx.ellipse(0, radius * 0.72, radius * 0.95, radius * 0.48, 0, 0, Math.PI * 2);
+            targetCtx.fill();
+
+            if (hasSuper) {
+                const pulse = 1 + Math.sin(globalTime * 8) * 0.1;
+                targetCtx.strokeStyle = '#facc15';
+                targetCtx.lineWidth = 3.5;
+                targetCtx.beginPath();
+                targetCtx.arc(0, 0, radius * 1.32 * pulse, 0, Math.PI * 2);
+                targetCtx.stroke();
+            }
+
+            targetCtx.fillStyle = hitFlash ? '#ffffff' : pal.body;
+            targetCtx.strokeStyle = '#000000';
+            targetCtx.lineWidth = 3;
+            targetCtx.beginPath();
+            targetCtx.arc(0, 0, radius, 0, Math.PI * 2);
+            targetCtx.fill();
+            targetCtx.stroke();
+
+            if (!hitFlash) {
+                targetCtx.fillStyle = 'rgba(255, 255, 255, 0.18)';
+                targetCtx.beginPath();
+                targetCtx.arc(-radius * 0.25, -radius * 0.25, radius * 0.55, 0, Math.PI * 2);
+                targetCtx.fill();
+
+                targetCtx.fillStyle = pal.accent;
+                targetCtx.beginPath();
+                targetCtx.arc(0, radius * 0.2, radius * 0.62, 0.2, Math.PI - 0.2);
+                targetCtx.fill();
+            }
+
+            targetCtx.save();
+            targetCtx.rotate(angle);
+            const gunOffset = radius * 0.65 - recoil * 6;
+
+            targetCtx.fillStyle = hitFlash ? '#ffffff' : '#1e293b';
+            targetCtx.strokeStyle = '#000';
+            targetCtx.lineWidth = 2.5;
+            targetCtx.beginPath();
+            targetCtx.roundRect(gunOffset, -5, radius * 0.95, 10, 4);
+            targetCtx.fill();
+            targetCtx.stroke();
+
+            targetCtx.fillStyle = pal.accent;
+            targetCtx.fillRect(gunOffset + radius * 0.65, -4, radius * 0.26, 8);
+
+            targetCtx.fillStyle = hitFlash ? '#ffffff' : '#fde68a';
+            targetCtx.beginPath();
+            targetCtx.arc(gunOffset + 4, -6, 4.5, 0, Math.PI * 2);
+            targetCtx.arc(gunOffset + 12, 6, 4.5, 0, Math.PI * 2);
+            targetCtx.fill();
+            targetCtx.stroke();
+            targetCtx.restore();
+
+            const headR = radius * 0.68;
+            targetCtx.fillStyle = hitFlash ? '#ffffff' : (spec.isFood ? pal.body : '#fed7aa');
+            targetCtx.strokeStyle = '#000';
+            targetCtx.lineWidth = 2.6;
+            targetCtx.beginPath();
+            targetCtx.arc(0, -radius * 0.12, headR, 0, Math.PI * 2);
+            targetCtx.fill();
+            targetCtx.stroke();
+
+            if (spec.isFood && !hitFlash) {
+                if (spec.foodType === 'burger') {
+                    targetCtx.fillStyle = '#22c55e';
+                    targetCtx.fillRect(-headR * 0.85, -2, headR * 1.7, 4);
+                    targetCtx.fillStyle = '#facc15';
+                    targetCtx.fillRect(-headR * 0.8, 2, headR * 1.6, 3);
+                } else if (spec.foodType === 'donut') {
+                    targetCtx.fillStyle = '#0f172a';
+                    targetCtx.beginPath();
+                    targetCtx.arc(0, -radius * 0.12, headR * 0.28, 0, Math.PI * 2);
+                    targetCtx.fill();
+                } else if (spec.foodType === 'watermelon') {
+                    targetCtx.strokeStyle = '#14532d';
+                    targetCtx.lineWidth = 3;
+                    targetCtx.beginPath();
+                    targetCtx.arc(0, -radius * 0.12, headR * 0.92, 0.15, Math.PI - 0.15);
+                    targetCtx.stroke();
+                }
+            }
+
+            targetCtx.fillStyle = '#000';
+            targetCtx.beginPath();
+            targetCtx.arc(-headR * 0.34, -radius * 0.1, 2.5, 0, Math.PI * 2);
+            targetCtx.arc(headR * 0.34, -radius * 0.1, 2.5, 0, Math.PI * 2);
+            targetCtx.fill();
+
+            targetCtx.fillStyle = '#fff';
+            targetCtx.beginPath();
+            targetCtx.arc(-headR * 0.38, -radius * 0.14, 1, 0, Math.PI * 2);
+            targetCtx.arc(headR * 0.3, -radius * 0.14, 1, 0, Math.PI * 2);
+            targetCtx.fill();
+
+            if (!hitFlash) {
+                targetCtx.fillStyle = pal.hair;
+                targetCtx.strokeStyle = '#000';
+                targetCtx.lineWidth = 2;
+
+                if (spec.accessory === 'crown') {
+                    targetCtx.fillStyle = '#facc15';
+                    targetCtx.beginPath();
+                    targetCtx.moveTo(-headR * 0.75, -headR * 0.65);
+                    targetCtx.lineTo(-headR * 0.45, -headR * 1.25);
+                    targetCtx.lineTo(0, -headR * 0.85);
+                    targetCtx.lineTo(headR * 0.45, -headR * 1.25);
+                    targetCtx.lineTo(headR * 0.75, -headR * 0.65);
+                    targetCtx.closePath();
+                    targetCtx.fill();
+                    targetCtx.stroke();
+                } else if (spec.accessory === 'glasses') {
+                    targetCtx.fillStyle = '#0f172a';
+                    targetCtx.fillRect(-headR * 0.78, -radius * 0.24, headR * 1.56, 6);
+                    targetCtx.fillStyle = '#38bdf8';
+                    targetCtx.fillRect(-headR * 0.65, -radius * 0.22, headR * 0.5, 3);
+                    targetCtx.fillRect(headR * 0.15, -radius * 0.22, headR * 0.5, 3);
+                } else if (spec.accessory === 'mask') {
+                    targetCtx.fillStyle = pal.body;
+                    targetCtx.beginPath();
+                    targetCtx.arc(0, -radius * 0.14, headR * 1.02, Math.PI, Math.PI * 2);
+                    targetCtx.fill();
+                    targetCtx.stroke();
+                } else if (spec.accessory === 'hood') {
+                    targetCtx.fillStyle = pal.hair;
+                    targetCtx.beginPath();
+                    targetCtx.arc(0, -radius * 0.15, headR * 1.08, Math.PI * 0.9, Math.PI * 2.1);
+                    targetCtx.fill();
+                    targetCtx.stroke();
+                } else if (spec.accessory === 'horns') {
+                    targetCtx.fillStyle = '#f8fafc';
+                    targetCtx.beginPath();
+                    targetCtx.moveTo(-headR * 0.65, -headR * 0.5);
+                    targetCtx.lineTo(-headR * 1.05, -headR * 1.2);
+                    targetCtx.lineTo(-headR * 0.25, -headR * 0.75);
+                    targetCtx.closePath();
+                    targetCtx.fill();
+                    targetCtx.stroke();
+
+                    targetCtx.beginPath();
+                    targetCtx.moveTo(headR * 0.65, -headR * 0.5);
+                    targetCtx.lineTo(headR * 1.05, -headR * 1.2);
+                    targetCtx.lineTo(headR * 0.25, -headR * 0.75);
+                    targetCtx.closePath();
+                    targetCtx.fill();
+                    targetCtx.stroke();
+                } else {
+                    targetCtx.fillStyle = pal.hair;
+                    targetCtx.beginPath();
+                    targetCtx.arc(0, -radius * 0.24, headR * 0.96, Math.PI * 1.05, Math.PI * 1.95);
+                    targetCtx.fill();
+                    targetCtx.stroke();
+                }
+            }
+
+            targetCtx.restore();
+        }
+
+        // --- LOBİ & SEÇENEKLER SAYFASI RENDER FONKSİYONLARI ---
+        let searchQuery = '';
+        let activeFilter = 'ALL';
+        let activeMode = 'gemgrab';
+        let activeMapId = 'crystal_canyon';
+
+        function renderMapsMenu() {
+            mapsGrid.innerHTML = '';
+            Object.values(ARENA_MAPS).forEach((m) => {
+                const card = document.createElement('div');
+                card.className = `map-card ${activeMapId === m.id ? 'active' : ''}`;
+                card.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                        <span style="font-size:13px; font-weight:900; color:#fff;">🗺️ ${m.name}</span>
+                        <span class="map-gem-pill">💎 +${m.bonusGems} Elmas</span>
+                    </div>
+                    <div style="font-size:11px; color:#cbd5e1; font-weight:700; line-height:1.25;">${m.desc}</div>
+                `;
+                card.addEventListener('click', () => {
+                    activeMapId = m.id;
+                    renderMapsMenu();
+                    renderAllUI();
+                });
+                mapsGrid.appendChild(card);
+            });
+        }
+
+        function renderTrophyRoad() {
+            modalTrophyPoints.textContent = playerProgress.trophyRoadPoints;
+            trophyRoadList.innerHTML = '';
+
+            TROPHY_ROAD_MILESTONES.forEach((m) => {
+                const claimed = playerProgress.claimedMilestones.includes(m.id);
+                const reached = playerProgress.trophyRoadPoints >= m.trophies;
+
+                const row = document.createElement('div');
+                row.style.cssText = 'background:#1e293b; border:3px solid #000; border-radius:14px; padding:10px 12px; display:flex; justify-content:space-between; align-items:center; gap:8px;';
+
+                const left = document.createElement('div');
+                left.innerHTML = `
+                    <div style="font-size:12.5px; font-weight:900; color:#fb923c;">🏆 ${m.trophies} Kupa Eşiği</div>
+                    <div style="font-size:12px; font-weight:800; color:#fff;">${m.label}</div>
+                `;
+
+                const btn = document.createElement('button');
+                btn.className = 'btn-action';
+                btn.style.width = 'auto';
+                btn.style.minHeight = '40px';
+                btn.style.padding = '6px 12px';
+
+                if (claimed) {
+                    btn.textContent = 'ALINDI ✓';
+                    btn.disabled = true;
+                } else if (reached) {
+                    btn.textContent = 'AL!';
+                    btn.addEventListener('click', () => {
+                        if (playerProgress.claimedMilestones.includes(m.id)) return;
+                        playerProgress.claimedMilestones.push(m.id);
+
+                        if (m.type === 'gold') playerProgress.gold += m.amount;
+                        if (m.type === 'gems') playerProgress.gems += m.amount;
+                        if (m.type === 'credits') playerProgress.credits += m.amount;
+                        if (m.type === 'brawler' && playerProgress.brawlers[m.brawlerId]) {
+                            playerProgress.brawlers[m.brawlerId].unlocked = true;
+                        }
+                        if (m.type === 'skin' && playerProgress.brawlers[m.brawlerId]) {
+                            const bState = playerProgress.brawlers[m.brawlerId];
+                            if (!bState.unlockedSkins.includes(m.skinId)) bState.unlockedSkins.push(m.skinId);
+                            bState.selectedSkin = m.skinId;
+                        }
+
+                        saveProgress();
+                        renderAllUI();
+                    });
+                } else {
+                    btn.textContent = `${m.trophies - playerProgress.trophyRoadPoints} 🏆`;
+                    btn.disabled = true;
+                }
+
+                row.appendChild(left);
+                row.appendChild(btn);
+                trophyRoadList.appendChild(row);
+            });
+        }
+
+        function renderAllUI() {
+            // 1. Üst Kaynak Barı
+            goldDisplay.textContent = playerProgress.gold;
+            gemsDisplay.textContent = playerProgress.gems;
+            creditsDisplay.textContent = playerProgress.credits;
+            ppDisplay.textContent = playerProgress.powerPoints;
+            totalTrophiesDisplay.textContent = playerProgress.trophyRoadPoints;
+
+            const hasClaimable = TROPHY_ROAD_MILESTONES.some(
+                m => playerProgress.trophyRoadPoints >= m.trophies && !playerProgress.claimedMilestones.includes(m.id)
+            );
+            claimableBadge.classList.toggle('hidden', !hasClaimable);
+
+            const unlockedTotal = ALL_BRAWLER_IDS.filter(id => playerProgress.brawlers[id].unlocked).length;
+            lobbyUnlockedSummary.textContent = `${unlockedTotal}/${ALL_BRAWLER_IDS.length} Açık`;
+            brawlerCountLabel.textContent = ALL_BRAWLER_IDS.length;
+            unlockedCountLabel.textContent = `${unlockedTotal}/${ALL_BRAWLER_IDS.length} Açık`;
+
+            // 2. Ana Lobi Aktif Mod & Harita Rozeti
+            activeModeBadge.textContent = MODE_LABELS[activeMode] || MODE_LABELS.gemgrab;
+            activeMapBadge.textContent = `🗺️ ${(ARENA_MAPS[activeMapId] || ARENA_MAPS.crystal_canyon).name}`;
+
+            // 3. Seçili Savaşçı Vitrini
+            const selId = playerProgress.selectedBrawler;
+            const stats = computeEffectiveStats(selId);
+            const { spec, state, weapon, wLevel, bLevel } = stats;
+            const rStyle = RARITY_STYLES[spec.rarity] || RARITY_STYLES['Ender'];
+            const skinDef = SKIN_DEFS.find(s => s.id === state.selectedSkin) || SKIN_DEFS[0];
+
+            selectedRarityBadge.textContent = spec.isFood ? '🍔 BEDAVA YEMEK' : spec.rarity.toUpperCase();
+            selectedRarityBadge.style.background = rStyle.color;
+            selectedPrestigeBadge.classList.toggle('hidden', !state.prestige);
+
+            showcaseCtx.clearRect(0, 0, 148, 148);
+            showcaseCtx.save();
+            showcaseCtx.translate(74, 80);
+            drawCharacterVisual(showcaseCtx, spec, state.selectedSkin, -0.2, 0, 0, state.prestige, false, 34);
+            showcaseCtx.restore();
+
+            selectedNameEl.textContent = spec.name.toUpperCase();
+            selectedSubLine.textContent = `Sv.${bLevel} • 🏆${state.trophies}${state.prestige ? ' 👑' : ''} • ${skinDef.name}`;
+
+            statHpText.textContent = stats.maxHp;
+            statDmgText.textContent = `${stats.damage}x${stats.pellets}`;
+            statGadgetText.textContent = spec.gadgetName;
+
+            if (!state.unlocked) {
+                startBattleBtn.disabled = true;
+                startBattleBtn.textContent = `🔒 KİLİTLİ (${rStyle.cost} 💠)`;
+            } else {
+                startBattleBtn.disabled = false;
+                startBattleBtn.textContent = '🔥 SAVAŞA BAŞLA!';
+            }
+
+            // 4. Seçenekler -> Savaşçılar Listesi
+            const q = searchQuery.trim().toLowerCase();
+            const filteredIds = ALL_BRAWLER_IDS.filter((id) => {
+                const bSpec = BRAWLER_SPECS[id];
+                const bSt = playerProgress.brawlers[id];
+                if (q && !bSpec.name.toLowerCase().includes(q) && !bSpec.role.toLowerCase().includes(q)) return false;
+                if (activeFilter === 'UNLOCKED') return bSt.unlocked;
+                if (activeFilter === 'FOOD') return Boolean(bSpec.isFood);
+                if (activeFilter !== 'ALL') return bSpec.rarity === activeFilter;
+                return true;
+            });
+
+            brawlerListEl.innerHTML = '';
+            filteredIds.forEach((id) => {
+                const bSpec = BRAWLER_SPECS[id];
+                const bSt = playerProgress.brawlers[id];
+                const brStyle = RARITY_STYLES[bSpec.rarity] || RARITY_STYLES['Ender'];
+
+                const card = document.createElement('div');
+                card.className = `brawler-card ${playerProgress.selectedBrawler === id ? 'selected' : ''} ${!bSt.unlocked ? 'locked' : ''}`;
+
+                const miniCvs = document.createElement('canvas');
+                miniCvs.width = 52;
+                miniCvs.height = 52;
+                miniCvs.className = 'brawler-mini-canvas';
+                const mCtx = miniCvs.getContext('2d');
+                mCtx.save();
+                mCtx.translate(26, 28);
+                drawCharacterVisual(mCtx, bSpec, bSt.selectedSkin, -0.25, 0, 0, bSt.prestige, false, 16);
+                mCtx.restore();
+
+                const nameDiv = document.createElement('div');
+                nameDiv.className = 'brawler-name';
+                nameDiv.textContent = `${bSpec.name}${bSt.prestige ? ' 👑' : ''}`;
+
+                const pillSpan = document.createElement('span');
+                pillSpan.className = 'rarity-pill';
+                pillSpan.style.background = brStyle.color;
+                pillSpan.textContent = bSpec.isFood ? 'BEDAVA' : bSpec.rarity;
+
+                const subDiv = document.createElement('div');
+                subDiv.className = 'brawler-sub';
+                subDiv.textContent = bSt.unlocked ? `Sv.${bSt.level} • 🏆${bSt.trophies}` : `🔒 ${brStyle.cost}💠 Kredi`;
+
+                card.appendChild(miniCvs);
+                card.appendChild(nameDiv);
+                card.appendChild(pillSpan);
+                card.appendChild(subDiv);
+
+                card.addEventListener('click', () => {
+                    playerProgress.selectedBrawler = id;
+                    saveProgress();
+                    renderAllUI();
+                });
+
+                brawlerListEl.appendChild(card);
+            });
+
+            // 5. Seçenekler -> Geliştir & Kostüm Sekmesi
+            upgBrawlerTitle.textContent = `${spec.name.toUpperCase()} • Sv. ${bLevel}`;
+            upgTrophyTag.textContent = state.prestige ? `👑 PRESTİJ • 🏆 ${state.trophies}` : `🏆 ${state.trophies} / 1000`;
+            upgSuperDesc.textContent = `🌟 Süper: ${spec.superName} — ${spec.superDesc}`;
+
+            if (!state.unlocked) {
+                unlockBox.classList.remove('hidden');
+                upgradeBox.classList.add('hidden');
+                const cost = rStyle.cost;
+                unlockBrawlerBtn.textContent = `Kilidi Aç (${cost} 💠 Kredi)`;
+                unlockBrawlerBtn.disabled = playerProgress.credits < cost;
+            } else {
+                unlockBox.classList.add('hidden');
+                upgradeBox.classList.remove('hidden');
+
+                if (bLevel >= 11) {
+                    upgradeBrawlerBtn.textContent = 'Savaşçı Maksimum Seviye (Sv. 11)';
+                    upgradeBrawlerBtn.disabled = true;
+                } else {
+                    const goldCost = bLevel * 80;
+                    const ppCost = bLevel * 25;
+                    upgradeBrawlerBtn.textContent = `Savaşçı Yükselt (Sv.${bLevel}→${bLevel + 1}) • ${goldCost}🪙 + ${ppCost}⚡`;
+                    upgradeBrawlerBtn.disabled = playerProgress.gold < goldCost || playerProgress.powerPoints < ppCost;
+                }
+
+                if (wLevel >= 5) {
+                    upgradeWeaponBtn.textContent = 'Silah Maksimum Seviye (Sv. 5)';
+                    upgradeWeaponBtn.disabled = true;
+                } else {
+                    const wGoldCost = wLevel * 100;
+                    upgradeWeaponBtn.textContent = `Silah Yükselt (Sv.${wLevel}→${wLevel + 1}) • ${wGoldCost}🪙`;
+                    upgradeWeaponBtn.disabled = playerProgress.gold < wGoldCost;
+                }
+            }
+
+            weaponListEl.innerHTML = '';
+            spec.weapons.forEach((w) => {
+                const wl = clamp(safeNum(state.weaponLevels[w.id], 1), 1, 5);
+                const opt = document.createElement('div');
+                opt.className = `option-card ${state.selectedWeapon === w.id ? 'active' : ''}`;
+                opt.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="font-size:12.5px; font-weight:900; color:#fff;">⚔️ ${w.name}</span>
+                        <span style="font-size:11px; font-weight:900; color:#facc15;">Sv. ${wl}/5</span>
+                    </div>
+                    <div style="font-size:11px; color:#cbd5e1; margin-top:2px;">${w.desc}</div>
+                `;
+                opt.addEventListener('click', () => {
+                    state.selectedWeapon = w.id;
+                    saveProgress();
+                    renderAllUI();
+                });
+                weaponListEl.appendChild(opt);
+            });
+
+            skinListEl.innerHTML = '';
+            SKIN_DEFS.forEach((sk) => {
+                const owned = state.unlockedSkins.includes(sk.id);
+                const equipped = state.selectedSkin === sk.id;
+                const opt = document.createElement('div');
+                opt.className = `option-card ${equipped ? 'active' : ''}`;
+                opt.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="font-size:12.5px; font-weight:900; color:#fff;">🎨 ${sk.name}</span>
+                        <span style="font-size:11px; font-weight:900; color:${equipped ? '#4ade80' : (owned ? '#38bdf8' : '#facc15')};">
+                            ${equipped ? 'KUŞANILDI ✓' : (owned ? 'SEÇ' : `${sk.cost} 🪙 AL`)}
+                        </span>
+                    </div>
+                    <div style="font-size:11px; color:#cbd5e1; margin-top:2px;">${sk.desc}</div>
+                `;
+                opt.addEventListener('click', () => {
+                    if (owned) {
+                        state.selectedSkin = sk.id;
+                        saveProgress();
+                        renderAllUI();
+                    } else if (playerProgress.gold >= sk.cost) {
+                        playerProgress.gold -= sk.cost;
+                        state.unlockedSkins.push(sk.id);
+                        state.selectedSkin = sk.id;
+                        saveProgress();
+                        renderAllUI();
+                    }
+                });
+                skinListEl.appendChild(opt);
+            });
+
+            // 6. Kupa Yolu Sekmesi
+            renderTrophyRoad();
+        }
+
+        // --- TEK SEÇENEKLER BUTONU & SEKME YÖNETİMİ ---
+        openOptionsBtn.addEventListener('click', () => {
+            optionsPage.classList.remove('hidden');
+            renderMapsMenu();
+            renderAllUI();
+        });
+
+        closeOptionsBtn.addEventListener('click', () => {
+            optionsPage.classList.add('hidden');
+            renderAllUI();
+        });
+
+        document.querySelectorAll('.opt-tab-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.opt-tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const targetId = btn.dataset.tab;
+                document.querySelectorAll('.opt-tab-panel').forEach((panel) => {
+                    panel.classList.toggle('hidden', panel.id !== targetId);
+                });
+            });
+        });
+
+        brawlerSearchInput.addEventListener('input', (e) => {
+            searchQuery = e.target.value || '';
+            renderAllUI();
+        });
+
+        document.querySelectorAll('.filter-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                activeFilter = btn.dataset.filter;
+                renderAllUI();
+            });
+        });
+
+        document.querySelectorAll('.mode-card').forEach((card) => {
+            card.addEventListener('click', () => {
+                document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('active'));
+                card.classList.add('active');
+                activeMode = card.dataset.mode;
+                renderAllUI();
+            });
+        });
+
+        unlockBrawlerBtn.addEventListener('click', () => {
+            const id = playerProgress.selectedBrawler;
+            const spec = BRAWLER_SPECS[id];
+            const st = playerProgress.brawlers[id];
+            const cost = (RARITY_STYLES[spec.rarity] || RARITY_STYLES['Ender']).cost;
+            if (!st.unlocked && playerProgress.credits >= cost) {
+                playerProgress.credits -= cost;
+                st.unlocked = true;
+                saveProgress();
+                renderAllUI();
+            }
+        });
+
+        upgradeBrawlerBtn.addEventListener('click', () => {
+            const id = playerProgress.selectedBrawler;
+            const st = playerProgress.brawlers[id];
+            if (!st.unlocked || st.level >= 11) return;
+            const goldCost = st.level * 80;
+            const ppCost = st.level * 25;
+            if (playerProgress.gold >= goldCost && playerProgress.powerPoints >= ppCost) {
+                playerProgress.gold -= goldCost;
+                playerProgress.powerPoints -= ppCost;
+                st.level += 1;
+                saveProgress();
+                renderAllUI();
+            }
+        });
+
+        upgradeWeaponBtn.addEventListener('click', () => {
+            const id = playerProgress.selectedBrawler;
+            const st = playerProgress.brawlers[id];
+            const wId = st.selectedWeapon;
+            const cur = clamp(safeNum(st.weaponLevels[wId], 1), 1, 5);
+            if (!st.unlocked || cur >= 5) return;
+            const goldCost = cur * 100;
+            if (playerProgress.gold >= goldCost) {
+                playerProgress.gold -= goldCost;
+                st.weaponLevels[wId] = cur + 1;
+                saveProgress();
+                renderAllUI();
+            }
+        });
+
+        // --- 2D ARENA MOTORU ---
+        let gameState = 'menu';
+        let lastTime = 0;
+        let globalTime = 0;
+        let matchElapsed = 0;
+        let screenShake = 0;
+
+        let gemSpawnTimer = 2.0;
+        let countdownActive = false;
+        let countdownLeadingTeam = null;
+        let countdownRemaining = 15;
+        let bountyTimer = 90;
+        let poisonRadius = 2150;
+        let poisonTickTimer = 0;
+        let collectedMapBonusGems = 0;
+
+        let brawlBall = { x: ARENA_W / 2, y: ARENA_H / 2, vx: 0, vy: 0, radius: 22, holder: null };
+        let blueGoals = 0;
+        let redGoals = 0;
+        let heistSafes = {
+            blue: { x: 240, y: ARENA_H / 2, radius: 56, hp: 14000, maxHp: 14000 },
+            red: { x: ARENA_W - 240, y: ARENA_H / 2, radius: 56, hp: 14000, maxHp: 14000 }
+        };
+
+        const camera = { x: 0, y: 0 };
+        const keys = {};
+        const mouse = { x: 0, y: 0, worldX: ARENA_W / 2, worldY: ARENA_H / 2, down: false, active: false };
+        const joystick = { active: false, pointerId: null, dx: 0, dy: 0 };
+
+        let stoneWalls = [];
+        let breakableWalls = [];
+        let bushes = [];
+        let crates = [];
+        let bonusMapGems = [];
+        let entities = [];
+        let bullets = [];
+        let gems = [];
+        let powerCubes = [];
+        let slowZones = [];
+        let particles = [];
+        let floatingTexts = [];
+
+        function addFloatingText(x, y, text, color = '#fff') {
+            floatingTexts.push({ x, y, text, color, life: 1.0, vy: -42 });
+        }
+
+        function spawnParticles(x, y, color, count = 10, speed = 180) {
+            for (let i = 0; i < count; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const sp = (0.3 + Math.random() * 0.7) * speed;
+                particles.push({
+                    x, y,
+                    vx: Math.cos(a) * sp,
+                    vy: Math.sin(a) * sp,
+                    radius: 3 + Math.random() * 4,
+                    color,
+                    life: 0.35 + Math.random() * 0.3,
+                    maxLife: 0.65
+                });
+            }
+        }
+
+        function buildArenaMap() {
+            const mapCfg = ARENA_MAPS[activeMapId] || ARENA_MAPS.crystal_canyon;
+
+            stoneWalls = [
+                { x: 640, y: 420, w: 120, h: 240, hp: 4500, maxHp: 4500 },
+                { x: ARENA_W - 760, y: 420, w: 120, h: 240, hp: 4500, maxHp: 4500 },
+                { x: 640, y: ARENA_H - 660, w: 120, h: 240, hp: 4500, maxHp: 4500 },
+                { x: ARENA_W - 760, y: ARENA_H - 660, w: 120, h: 240, hp: 4500, maxHp: 4500 },
+                { x: 1180, y: 740, w: 160, h: 90, hp: 4500, maxHp: 4500 },
+                { x: ARENA_W - 1340, y: 740, w: 160, h: 90, hp: 4500, maxHp: 4500 },
+                { x: 1180, y: ARENA_H - 830, w: 160, h: 90, hp: 4500, maxHp: 4500 },
+                { x: ARENA_W - 1340, y: ARENA_H - 830, w: 160, h: 90, hp: 4500, maxHp: 4500 }
+            ];
+
+            breakableWalls = [
+                { x: 940, y: 980, w: 90, h: 240, hp: 2200, maxHp: 2200 },
+                { x: ARENA_W - 1030, y: 980, w: 90, h: 240, hp: 2200, maxHp: 2200 },
+                { x: 1480, y: 520, w: 240, h: 80, hp: 2200, maxHp: 2200 },
+                { x: 1480, y: ARENA_H - 600, w: 240, h: 80, hp: 2200, maxHp: 2200 },
+                { x: 420, y: 920, w: 80, h: 360, hp: 2200, maxHp: 2200 },
+                { x: ARENA_W - 500, y: 920, w: 80, h: 360, hp: 2200, maxHp: 2200 }
+            ];
+
+            bushes = [
+                { x: 480, y: 280, w: 280, h: 200 },
+                { x: ARENA_W - 760, y: 280, w: 280, h: 200 },
+                { x: 480, y: ARENA_H - 480, w: 280, h: 200 },
+                { x: ARENA_W - 760, y: ARENA_H - 480, w: 280, h: 200 },
+                { x: 1260, y: 960, w: 180, h: 280 },
+                { x: ARENA_W - 1440, y: 960, w: 180, h: 280 },
+                { x: 1460, y: 240, w: 280, h: 160 },
+                { x: 1460, y: ARENA_H - 400, w: 280, h: 160 }
+            ];
+
+            bonusMapGems = mapCfg.gemSpots.map((sp, i) => ({
+                id: i,
+                x: sp.x,
+                y: sp.y,
+                value: Math.max(1, Math.round(mapCfg.bonusGems / mapCfg.gemSpots.length)),
+                collected: false,
+                bobPhase: i * 0.9
+            }));
+
+            crates = [];
+            if (activeMode === 'showdown') {
+                const crateCoords = [
+                    [1600, 920], [1600, 1280], [1380, 1100], [1820, 1100],
+                    [920, 620], [2280, 620], [920, 1580], [2280, 1580],
+                    [1160, 420], [2040, 420], [1160, 1780], [2040, 1780]
+                ];
+                crateCoords.forEach(([cx, cy]) => {
+                    crates.push({ x: cx - 32, y: cy - 32, w: 64, h: 64, hp: 3000, maxHp: 3000 });
+                });
+            }
+        }
+
+        function createFighter(id, name, team, isPlayer, x, y, brawlerId, botScale = 1.0) {
+            const spec = BRAWLER_SPECS[brawlerId] || BRAWLER_SPECS.shelly;
+            const st = playerProgress.brawlers[brawlerId];
+            let stats;
+
+            if (isPlayer) {
+                stats = computeEffectiveStats(brawlerId);
+            } else {
+                const w = spec.weapons[0];
+                stats = {
+                    spec,
+                    state: { selectedSkin: 'classic', prestige: false },
+                    weapon: w,
+                    maxHp: Math.round(spec.baseHp * botScale),
+                    damage: Math.round(spec.baseDmg * w.dmgMult * botScale),
+                    speed: spec.speed,
+                    bulletSpeed: w.bulletSpeed,
+                    bulletRange: w.bulletRange,
+                    reloadTime: w.reloadTime,
+                    fireInterval: w.fireInterval,
+                    pellets: w.pellets,
+                    spread: w.spread,
+                    bulletRadius: w.bulletRadius,
+                    weaponType: w.weaponType
+                };
+            }
+
+            return {
+                id,
+                name,
+                team,
+                isPlayer,
+                brawlerId,
+                spec,
+                skinId: isPlayer ? (st ? st.selectedSkin : 'classic') : 'classic',
+                x, y,
+                spawnX: x,
+                spawnY: y,
+                radius: spec.radius,
+                hp: stats.maxHp,
+                maxHp: stats.maxHp,
+                damage: stats.damage,
+                speed: stats.speed,
+                bulletSpeed: stats.bulletSpeed,
+                bulletRange: stats.bulletRange,
+                reloadTime: stats.reloadTime,
+                fireInterval: stats.fireInterval,
+                pellets: stats.pellets,
+                spread: stats.spread,
+                bulletRadius: stats.bulletRadius,
+                weaponType: stats.weaponType,
+                ammo: 3,
+                maxAmmo: 3,
+                reloadTimer: 0,
+                fireCooldown: 0,
+                superCharge: 0,
+                gadgetCooldown: 0,
+                gadgetMaxCooldown: 10,
+                shieldTimer: 0,
+                invisTimer: 0,
+                speedBoostTimer: 0,
+                poisonTimer: 0,
+                slowTimer: 0,
+                hitFlash: 0,
+                recoil: 0,
+                walkPhase: Math.random() * Math.PI * 2,
+                angle: team === 'blue' ? 0 : Math.PI,
+                gems: 0,
+                bountyStars: 2,
+                powerCubes: 0,
+                kills: 0,
+                dead: false,
+                respawnTimer: 0,
+                aiDecisionTimer: 0,
+                aiMoveX: 0,
+                aiMoveY: 0
+            };
+        }
+
+        function pickRandomBotBrawler(excludeId) {
+            const pool = ALL_BRAWLER_IDS.filter(id => id !== excludeId);
+            return pool[Math.floor(Math.random() * pool.length)] || 'brock';
+        }
+
+        function startMatch() {
+            const selId = playerProgress.selectedBrawler;
+            if (!playerProgress.brawlers[selId] || !playerProgress.brawlers[selId].unlocked) return;
+
+            lobbyOverlay.classList.add('hidden');
+            optionsPage.classList.add('hidden');
+            gameOverScreen.classList.add('hidden');
+            gameHud.classList.remove('hidden');
+            touchControls.classList.remove('hidden');
+
+            shootBallBtn.classList.toggle('hidden', activeMode !== 'brawlball');
+
+            matchElapsed = 0;
+            gemSpawnTimer = 2.0;
+            countdownActive = false;
+            countdownLeadingTeam = null;
+            countdownRemaining = 15;
+            bountyTimer = 90;
+            poisonRadius = 2150;
+            poisonTickTimer = 0;
+            collectedMapBonusGems = 0;
+
+            blueGoals = 0;
+            redGoals = 0;
+            brawlBall = { x: ARENA_W / 2, y: ARENA_H / 2, vx: 0, vy: 0, radius: 22, holder: null };
+            heistSafes = {
+                blue: { x: 240, y: ARENA_H / 2, radius: 56, hp: 14000, maxHp: 14000 },
+                red: { x: ARENA_W - 240, y: ARENA_H / 2, radius: 56, hp: 14000, maxHp: 14000 }
+            };
+
+            bullets = [];
+            gems = [];
+            powerCubes = [];
+            slowZones = [];
+            particles = [];
+            floatingTexts = [];
+            entities = [];
+
+            buildArenaMap();
+
+            const playerStats = computeEffectiveStats(selId);
+            const botScale = 1 + (playerStats.bLevel - 1) * 0.08;
+
+            if (activeMode === 'showdown') {
+                const spawns = [
+                    [360, 360], [ARENA_W - 360, 360],
+                    [360, ARENA_H - 360], [ARENA_W - 360, ARENA_H - 360],
+                    [1600, 320], [1600, ARENA_H - 320]
+                ];
+                entities.push(createFighter('player', 'Sen', 'solo_0', true, spawns[0][0], spawns[0][1], selId, 1));
+                for (let i = 1; i < 6; i++) {
+                    const botId = pickRandomBotBrawler(selId);
+                    entities.push(createFighter(`bot_${i}`, BRAWLER_SPECS[botId].name, `solo_${i}`, false, spawns[i][0], spawns[i][1], botId, botScale));
+                }
+            } else {
+                const blueSpawns = [[280, ARENA_H / 2], [320, ARENA_H / 2 - 260], [320, ARENA_H / 2 + 260]];
+                const redSpawns = [[ARENA_W - 280, ARENA_H / 2], [ARENA_W - 320, ARENA_H / 2 - 260], [ARENA_W - 320, ARENA_H / 2 + 260]];
+
+                entities.push(createFighter('player', 'Sen', 'blue', true, blueSpawns[0][0], blueSpawns[0][1], selId, 1));
+                for (let i = 1; i < 3; i++) {
+                    const bId = pickRandomBotBrawler(selId);
+                    entities.push(createFighter(`blue_${i}`, BRAWLER_SPECS[bId].name, 'blue', false, blueSpawns[i][0], blueSpawns[i][1], bId, botScale));
+                }
+                for (let i = 0; i < 3; i++) {
+                    const rId = pickRandomBotBrawler(selId);
+                    entities.push(createFighter(`red_${i}`, BRAWLER_SPECS[rId].name, 'red', false, redSpawns[i][0], redSpawns[i][1], rId, botScale));
+                }
+            }
+
+            const player = entities.find(e => e.isPlayer);
+            if (player) {
+                camera.x = clamp(player.x - canvas.width / 2, 0, Math.max(0, ARENA_W - canvas.width));
+                camera.y = clamp(player.y - canvas.height / 2, 0, Math.max(0, ARENA_H - canvas.height));
+            }
+
+            gameState = 'playing';
+            canvas.focus();
+            updateHud();
+        }
+
+        function fireWeapon(actor, isSuper = false) {
+            if (actor.dead) return;
+
+            if (!isSuper && activeMode === 'brawlball' && brawlBall.holder === actor) {
+                kickBrawlBall(actor, 920);
+                return;
+            }
+
+            if (!isSuper) {
+                if (actor.ammo < 1 || actor.fireCooldown > 0) return;
+                actor.ammo -= 1;
+                actor.fireCooldown = actor.fireInterval;
+            } else {
+                if (actor.superCharge < 100) return;
+                actor.superCharge = 0;
+            }
+
+            actor.invisTimer = 0;
+            actor.recoil = 1.0;
+
+            const pal = getSkinPalette(actor.spec, actor.skinId);
+            const cubeBonus = 1 + actor.powerCubes * 0.12;
+            const pellets = isSuper ? Math.max(7, actor.pellets + 4) : actor.pellets;
+            const spread = isSuper ? Math.max(0.65, actor.spread * 1.6) : actor.spread;
+            const speed = isSuper ? actor.bulletSpeed * 1.15 : actor.bulletSpeed;
+            const range = isSuper ? actor.bulletRange * 1.25 : actor.bulletRange;
+            const dmg = Math.round(actor.damage * cubeBonus * (isSuper ? 1.45 : 1.0));
+
+            if (isSuper && (actor.brawlerId === 'elprimo' || actor.brawlerId === 'crow')) {
+                const dashDist = 260;
+                const nx = clamp(actor.x + Math.cos(actor.angle) * dashDist, 60, ARENA_W - 60);
+                const ny = clamp(actor.y + Math.sin(actor.angle) * dashDist, 60, ARENA_H - 60);
+                if (!circleHitsWall(nx, ny, actor.radius)) {
+                    actor.x = nx;
+                    actor.y = ny;
+                }
+                spawnParticles(actor.x, actor.y, '#facc15', 18, 260);
+                screenShake = Math.max(screenShake, 0.25);
+            }
+
+            if (isSuper && actor.brawlerId === 'leon') {
+                actor.invisTimer = 5.0;
+                actor.speedBoostTimer = 5.0;
+                addFloatingText(actor.x, actor.y - 36, 'GÖLGE GİZLİLİĞİ!', '#34d399');
+                return;
+            }
+
+            if (isSuper && actor.brawlerId === 'spike') {
+                slowZones.push({
+                    x: clamp(actor.x + Math.cos(actor.angle) * 280, 120, ARENA_W - 120),
+                    y: clamp(actor.y + Math.sin(actor.angle) * 280, 120, ARENA_H - 120),
+                    radius: 170,
+                    team: actor.team,
+                    dmgPerSec: Math.round(dmg * 0.65),
+                    life: 4.5
+                });
+                return;
+            }
+
+            for (let i = 0; i < pellets; i++) {
+                const t = pellets === 1 ? 0 : (i / (pellets - 1)) - 0.5;
+                const a = actor.angle + t * spread;
+                bullets.push({
+                    ownerId: actor.id,
+                    team: actor.team,
+                    x: actor.x + Math.cos(a) * (actor.radius + 10),
+                    y: actor.y + Math.sin(a) * (actor.radius + 10),
+                    vx: Math.cos(a) * speed,
+                    vy: Math.sin(a) * speed,
+                    radius: isSuper ? actor.bulletRadius + 3 : actor.bulletRadius,
+                    damage: dmg,
+                    traveled: 0,
+                    maxRange: range,
+                    isSuper,
+                    weaponType: isSuper ? 'explosive' : actor.weaponType,
+                    color: isSuper ? '#facc15' : pal.bullet,
+                    hitIds: new Set()
+                });
+            }
+        }
+
+        function triggerGadget(actor) {
+            if (actor.dead || actor.gadgetCooldown > 0) return;
+            actor.gadgetCooldown = actor.gadgetMaxCooldown;
+            const gName = actor.spec.gadgetName.toLowerCase();
+
+            if (gName.includes('duman') || gName.includes('jalapeño')) {
+                actor.invisTimer = 3.5;
+                actor.speedBoostTimer = 3.5;
+                spawnParticles(actor.x, actor.y, '#94a3b8', 16, 180);
+                addFloatingText(actor.x, actor.y - 34, 'DUMAN BOMBASI!', '#38bdf8');
+            } else if (gName.includes('kalkan') || gName.includes('glazür')) {
+                actor.shieldTimer = 3.0;
+                spawnParticles(actor.x, actor.y, '#38bdf8', 16, 180);
+                addFloatingText(actor.x, actor.y - 34, 'KALKAN AKTİF!', '#38bdf8');
+            } else if (gName.includes('iyileştirici') || gName.includes('buzlu') || gName.includes('can')) {
+                actor.hp = Math.min(actor.maxHp, actor.hp + 1200);
+                spawnParticles(actor.x, actor.y, '#4ade80', 16, 180);
+                addFloatingText(actor.x, actor.y - 34, '+1200 CAN!', '#4ade80');
+            } else if (gName.includes('zehir')) {
+                entities.forEach((other) => {
+                    if (other.team !== actor.team && !other.dead && other.poisonTimer > 0) {
+                        other.slowTimer = 2.5;
+                        damageEntity(other, Math.round(actor.damage * 0.9), actor);
+                    }
+                });
+                spawnParticles(actor.x, actor.y, '#a855f7', 18, 220);
+                addFloatingText(actor.x, actor.y - 34, 'ZEHİR PATLAMASI!', '#c084fc');
+            } else {
+                const dashDist = 175;
+                const steps = 6;
+                for (let s = 1; s <= steps; s++) {
+                    const nx = clamp(actor.x + Math.cos(actor.angle) * (dashDist / steps), 50, ARENA_W - 50);
+                    const ny = clamp(actor.y + Math.sin(actor.angle) * (dashDist / steps), 50, ARENA_H - 50);
+                    if (!circleHitsWall(nx, ny, actor.radius)) {
+                        actor.x = nx;
+                        actor.y = ny;
+                    }
+                }
+                actor.ammo = Math.min(actor.maxAmmo, actor.ammo + 1);
+                spawnParticles(actor.x, actor.y, '#4ade80', 14, 200);
+                addFloatingText(actor.x, actor.y - 34, 'ATILIM +1 MERMİ!', '#4ade80');
+            }
+        }
+
+        function kickBrawlBall(actor, power = 900) {
+            if (brawlBall.holder !== actor) return;
+            brawlBall.holder = null;
+            brawlBall.vx = Math.cos(actor.angle) * power;
+            brawlBall.vy = Math.sin(actor.angle) * power;
+            spawnParticles(brawlBall.x, brawlBall.y, '#fff', 10, 160);
+        }
+
+        function circleRectOverlap(cx, cy, cr, rx, ry, rw, rh) {
+            const closestX = clamp(cx, rx, rx + rw);
+            const closestY = clamp(cy, ry, ry + rh);
+            const dx = cx - closestX;
+            const dy = cy - closestY;
+            return (dx * dx + dy * dy) < (cr * cr);
+        }
+
+        function circleHitsWall(cx, cy, cr) {
+            for (const w of stoneWalls) {
+                if (w.hp > 0 && circleRectOverlap(cx, cy, cr, w.x, w.y, w.w, w.h)) return true;
+            }
+            for (const w of breakableWalls) {
+                if (w.hp > 0 && circleRectOverlap(cx, cy, cr, w.x, w.y, w.w, w.h)) return true;
+            }
+            for (const c of crates) {
+                if (c.hp > 0 && circleRectOverlap(cx, cy, cr, c.x, c.y, c.w, c.h)) return true;
+            }
+            return false;
+        }
+
+        function resolveWallPush(entity) {
+            const allObstacles = [
+                ...stoneWalls.filter(w => w.hp > 0),
+                ...breakableWalls.filter(w => w.hp > 0),
+                ...crates.filter(c => c.hp > 0)
+            ];
+            for (const w of allObstacles) {
+                const closestX = clamp(entity.x, w.x, w.x + w.w);
+                const closestY = clamp(entity.y, w.y, w.y + w.h);
+                const dx = entity.x - closestX;
+                const dy = entity.y - closestY;
+                const distSq = dx * dx + dy * dy;
+                if (distSq < entity.radius * entity.radius) {
+                    const dist = Math.sqrt(distSq) || 0.001;
+                    const overlap = entity.radius - dist;
+                    entity.x += (dx / dist) * overlap;
+                    entity.y += (dy / dist) * overlap;
+                }
+            }
+            entity.x = clamp(entity.x, entity.radius + 20, ARENA_W - entity.radius - 20);
+            entity.y = clamp(entity.y, entity.radius + 20, ARENA_H - entity.radius - 20);
+        }
+
+        function damageWall(wall, dmg, isCrate = false) {
+            wall.hp = Math.max(0, wall.hp - dmg);
+            spawnParticles(wall.x + wall.w / 2, wall.y + wall.h / 2, isCrate ? '#facc15' : '#94a3b8', 6, 140);
+            if (wall.hp === 0) {
+                spawnParticles(wall.x + wall.w / 2, wall.y + wall.h / 2, isCrate ? '#f59e0b' : '#cbd5e1', 16, 220);
+                if (isCrate) {
+                    powerCubes.push({ x: wall.x + wall.w / 2, y: wall.y + wall.h / 2, bob: 0 });
+                }
+            }
+        }
+
+        function damageEntity(target, rawDmg, attacker) {
+            if (target.dead) return;
+            const mult = target.shieldTimer > 0 ? 0.4 : 1.0;
+            const dmg = Math.max(1, Math.round(rawDmg * mult));
+            target.hp -= dmg;
+            target.hitFlash = 0.12;
+            target.invisTimer = 0;
+
+            addFloatingText(target.x, target.y - target.radius - 8, `-${dmg}`, target.isPlayer ? '#fb7185' : '#fde047');
+
+            if (attacker && !attacker.dead) {
+                attacker.superCharge = Math.min(100, attacker.superCharge + 18);
+            }
+
+            if (target.hp <= 0) {
+                target.hp = 0;
+                target.dead = true;
+                target.respawnTimer = activeMode === 'showdown' ? 9999 : 3.5;
+                spawnParticles(target.x, target.y, '#ef4444', 22, 260);
+
+                if (brawlBall.holder === target) brawlBall.holder = null;
+
+                if (target.gems > 0) {
+                    for (let i = 0; i < target.gems; i++) {
+                        const a = (i / target.gems) * Math.PI * 2;
+                        gems.push({
+                            x: clamp(target.x + Math.cos(a) * 42, 60, ARENA_W - 60),
+                            y: clamp(target.y + Math.sin(a) * 42, 60, ARENA_H - 60),
+                            bob: Math.random() * 5
+                        });
+                    }
+                    target.gems = 0;
+                }
+
+                if (activeMode === 'showdown') {
+                    const dropCount = 1 + Math.floor(target.powerCubes / 2);
+                    for (let i = 0; i < dropCount; i++) {
+                        powerCubes.push({
+                            x: target.x + (Math.random() - 0.5) * 50,
+                            y: target.y + (Math.random() - 0.5) * 50,
+                            bob: Math.random() * 4
+                        });
+                    }
+                }
+
+                if (attacker && !attacker.dead) {
+                    attacker.kills += 1;
+                    if (activeMode === 'bounty') {
+                        attacker.bountyStars = Math.min(7, attacker.bountyStars + 1);
+                    }
+                }
+                target.bountyStars = 2;
+            }
+        }
+
+        function endMatch(playerWon, reasonText) {
+            if (gameState !== 'playing') return;
+            gameState = 'gameover';
+
+            gameHud.classList.add('hidden');
+            touchControls.classList.add('hidden');
+            optionsPage.classList.add('hidden');
+            gameOverScreen.classList.remove('hidden');
+
+            const selId = playerProgress.selectedBrawler;
+            const bState = playerProgress.brawlers[selId];
+
+            const modeRewards = {
+                gemgrab: { trophyWin: 40, trophyLoss: -12, gold: 120, credits: 60, pp: 40 },
+                showdown: { trophyWin: 55, trophyLoss: -10, gold: 180, credits: 100, pp: 60 },
+                bounty: { trophyWin: 45, trophyLoss: -12, gold: 150, credits: 80, pp: 50 },
+                brawlball: { trophyWin: 50, trophyLoss: -12, gold: 160, credits: 85, pp: 55 },
+                heist: { trophyWin: 50, trophyLoss: -12, gold: 165, credits: 90, pp: 55 }
+            };
+
+            const cfg = modeRewards[activeMode] || modeRewards.gemgrab;
+            const earnedTrophies = playerWon ? cfg.trophyWin : cfg.trophyLoss;
+            const earnedGold = playerWon ? cfg.gold : Math.round(cfg.gold * 0.35);
+            const earnedCredits = playerWon ? cfg.credits : Math.round(cfg.credits * 0.3);
+            const earnedPp = playerWon ? cfg.pp : Math.round(cfg.pp * 0.35);
+            const earnedGems = collectedMapBonusGems + (playerWon ? 2 : 0);
+
+            bState.trophies = Math.max(0, bState.trophies + earnedTrophies);
+            let prestigeUnlockedNow = false;
+            if (!bState.prestige && bState.trophies >= 1000) {
+                bState.prestige = true;
+                prestigeUnlockedNow = true;
+            }
+
+            if (playerWon) {
+                playerProgress.trophyRoadPoints += cfg.trophyWin;
+            }
+
+            playerProgress.gold += earnedGold;
+            playerProgress.credits += earnedCredits;
+            playerProgress.powerPoints += earnedPp;
+            playerProgress.gems += earnedGems;
+
+            saveProgress();
+
+            resultTitle.textContent = playerWon ? 'ZAFER!' : 'YENİLGİ!';
+            resultTitle.style.color = playerWon ? '#4ade80' : '#fb7185';
+            resultSub.textContent = prestigeUnlockedNow
+                ? `${reasonText} • 👑 ${BRAWLER_SPECS[selId].name} 1000 Kupa ile PRESTİJ oldu!`
+                : reasonText;
+
+            rewardTrophyText.textContent = `${earnedTrophies >= 0 ? '+' : ''}${earnedTrophies} 🏆`;
+            rewardGemsText.textContent = `+${earnedGems} 💎`;
+            rewardGoldText.textContent = `+${earnedGold} 🪙`;
+            rewardCreditsText.textContent = `+${earnedCredits}💠 +${earnedPp}⚡`;
+        }
+
+        function updateGame(dt) {
+            if (gameState !== 'playing') return;
+
+            matchElapsed += dt;
+            if (screenShake > 0) screenShake = Math.max(0, screenShake - dt);
+
+            const player = entities.find(e => e.isPlayer);
+            if (!player) return;
+
+            if (mouse.active) {
+                mouse.worldX = mouse.x + camera.x;
+                mouse.worldY = mouse.y + camera.y;
+            }
+
+            if (activeMode === 'gemgrab') {
+                gemSpawnTimer -= dt;
+                if (gemSpawnTimer <= 0 && gems.length < 18) {
+                    gemSpawnTimer = 5.5;
+                    const a = Math.random() * Math.PI * 2;
+                    gems.push({
+                        x: GEM_MINE.x + Math.cos(a) * 34,
+                        y: GEM_MINE.y + Math.sin(a) * 34,
+                        bob: 0
+                    });
+                }
+
+                const blueGems = entities.filter(e => e.team === 'blue' && !e.dead).reduce((s, e) => s + e.gems, 0);
+                const redGems = entities.filter(e => e.team === 'red' && !e.dead).reduce((s, e) => s + e.gems, 0);
+
+                if (blueGems >= 10 && blueGems > redGems) {
+                    if (!countdownActive || countdownLeadingTeam !== 'blue') {
+                        countdownActive = true;
+                        countdownLeadingTeam = 'blue';
+                        countdownRemaining = 15;
+                    }
+                } else if (redGems >= 10 && redGems > blueGems) {
+                    if (!countdownActive || countdownLeadingTeam !== 'red') {
+                        countdownActive = true;
+                        countdownLeadingTeam = 'red';
+                        countdownRemaining = 15;
+                    }
+                } else {
+                    countdownActive = false;
+                    countdownLeadingTeam = null;
+                    countdownRemaining = 15;
+                }
+
+                if (countdownActive && matchElapsed > 2.0) {
+                    countdownRemaining -= dt;
+                    if (countdownRemaining <= 0) {
+                        endMatch(countdownLeadingTeam === 'blue', countdownLeadingTeam === 'blue' ? 'Mavi Takım 10 elması 15 saniye korudu!' : 'Kırmızı Takım 10 elması 15 saniye korudu!');
+                        return;
+                    }
+                }
+            } else if (activeMode === 'showdown') {
+                poisonRadius = Math.max(320, poisonRadius - 24 * dt);
+                poisonTickTimer += dt;
+                if (poisonTickTimer >= 1.0) {
+                    poisonTickTimer = 0;
+                    entities.forEach((e) => {
+                        if (!e.dead && Math.hypot(e.x - ARENA_W / 2, e.y - ARENA_H / 2) > poisonRadius) {
+                            damageEntity(e, 450, null);
+                        }
+                    });
+                }
+
+                const alive = entities.filter(e => !e.dead);
+                if (matchElapsed > 2.0) {
+                    if (player.dead) {
+                        endMatch(false, `Tek Hesaplaşma'da ${alive.length + 1}. sırada elendin!`);
+                        return;
+                    }
+                    if (alive.length === 1 && alive[0].isPlayer) {
+                        endMatch(true, 'Son hayatta kalan savaşçı olarak 1. oldun!');
+                        return;
+                    }
+                }
+            } else if (activeMode === 'bounty') {
+                bountyTimer = Math.max(0, bountyTimer - dt);
+                if (bountyTimer <= 0 && matchElapsed > 2.0) {
+                    const blueStars = entities.filter(e => e.team === 'blue').reduce((s, e) => s + e.bountyStars, 0);
+                    const redStars = entities.filter(e => e.team === 'red').reduce((s, e) => s + e.bountyStars, 0);
+                    endMatch(blueStars >= redStars, `Süre doldu! Skor: Mavi ${blueStars} ⭐ - ${redStars} ⭐ Kırmızı`);
+                    return;
+                }
+            } else if (activeMode === 'brawlball') {
+                if (brawlBall.holder && !brawlBall.holder.dead) {
+                    brawlBall.x = brawlBall.holder.x + Math.cos(brawlBall.holder.angle) * (brawlBall.holder.radius + 14);
+                    brawlBall.y = brawlBall.holder.y + Math.sin(brawlBall.holder.angle) * (brawlBall.holder.radius + 14);
+                    brawlBall.vx = 0;
+                    brawlBall.vy = 0;
+                } else {
+                    brawlBall.holder = null;
+                    brawlBall.x += brawlBall.vx * dt;
+                    brawlBall.y += brawlBall.vy * dt;
+                    brawlBall.vx *= Math.pow(0.18, dt);
+                    brawlBall.vy *= Math.pow(0.18, dt);
+
+                    if (brawlBall.y < 60 || brawlBall.y > ARENA_H - 60) {
+                        brawlBall.vy *= -0.8;
+                        brawlBall.y = clamp(brawlBall.y, 60, ARENA_H - 60);
+                    }
+
+                    for (const e of entities) {
+                        if (!e.dead && Math.hypot(e.x - brawlBall.x, e.y - brawlBall.y) < e.radius + brawlBall.radius) {
+                            brawlBall.holder = e;
+                            break;
+                        }
+                    }
+                }
+
+                if (brawlBall.y > 880 && brawlBall.y < 1320) {
+                    if (brawlBall.x >= ARENA_W - 70) {
+                        blueGoals += 1;
+                        brawlBall = { x: ARENA_W / 2, y: ARENA_H / 2, vx: 0, vy: 0, radius: 22, holder: null };
+                        spawnParticles(ARENA_W - 80, ARENA_H / 2, '#38bdf8', 30, 320);
+                        if (blueGoals >= 2) {
+                            endMatch(true, 'Mavi Takım 2 gol atarak Savaş Topu maçını kazandı!');
+                            return;
+                        }
+                    } else if (brawlBall.x <= 70) {
+                        redGoals += 1;
+                        brawlBall = { x: ARENA_W / 2, y: ARENA_H / 2, vx: 0, vy: 0, radius: 22, holder: null };
+                        spawnParticles(80, ARENA_H / 2, '#fb7185', 30, 320);
+                        if (redGoals >= 2) {
+                            endMatch(false, 'Kırmızı Takım 2 gol atarak maçı kazandı!');
+                            return;
+                        }
+                    }
+                }
+                brawlBall.x = clamp(brawlBall.x, 40, ARENA_W - 40);
+            } else if (activeMode === 'heist') {
+                if (matchElapsed > 2.0) {
+                    if (heistSafes.red.hp <= 0) {
+                        endMatch(true, 'Rakip takımın kasasını tamamen yok ettiniz!');
+                        return;
+                    }
+                    if (heistSafes.blue.hp <= 0) {
+                        endMatch(false, 'Kendi kasanız rakip takım tarafından yıkıldı!');
+                        return;
+                    }
+                }
+            }
+
+            for (let i = slowZones.length - 1; i >= 0; i--) {
+                const z = slowZones[i];
+                z.life -= dt;
+                if (z.life <= 0) {
+                    slowZones.splice(i, 1);
+                    continue;
+                }
+                entities.forEach((e) => {
+                    if (!e.dead && e.team !== z.team && Math.hypot(e.x - z.x, e.y - z.y) < z.radius) {
+                        e.slowTimer = 0.3;
+                        if (Math.random() < dt * 2.5) damageEntity(e, Math.round(z.dmgPerSec * 0.4), null);
+                    }
+                });
+            }
+
+            entities.forEach((e) => {
+                if (e.dead) {
+                    e.respawnTimer -= dt;
+                    if (e.respawnTimer <= 0 && activeMode !== 'showdown') {
+                        e.dead = false;
+                        e.hp = e.maxHp;
+                        e.ammo = e.maxAmmo;
+                        e.x = e.spawnX;
+                        e.y = e.spawnY;
+                        e.shieldTimer = 2.0;
+                    }
+                    return;
+                }
+
+                if (e.fireCooldown > 0) e.fireCooldown = Math.max(0, e.fireCooldown - dt);
+                if (e.gadgetCooldown > 0) e.gadgetCooldown = Math.max(0, e.gadgetCooldown - dt);
+                if (e.shieldTimer > 0) e.shieldTimer = Math.max(0, e.shieldTimer - dt);
+                if (e.invisTimer > 0) e.invisTimer = Math.max(0, e.invisTimer - dt);
+                if (e.speedBoostTimer > 0) e.speedBoostTimer = Math.max(0, e.speedBoostTimer - dt);
+                if (e.slowTimer > 0) e.slowTimer = Math.max(0, e.slowTimer - dt);
+                if (e.hitFlash > 0) e.hitFlash = Math.max(0, e.hitFlash - dt);
+                if (e.recoil > 0) e.recoil = Math.max(0, e.recoil - dt * 5);
+
+                if (e.ammo < e.maxAmmo) {
+                    e.reloadTimer += dt;
+                    if (e.reloadTimer >= e.reloadTime) {
+                        e.reloadTimer = 0;
+                        e.ammo = Math.min(e.maxAmmo, e.ammo + 1);
+                    }
+                }
+
+                let mx = 0;
+                let my = 0;
+
+                if (e.isPlayer) {
+                    if (keys['KeyW'] || keys['ArrowUp']) my -= 1;
+                    if (keys['KeyS'] || keys['ArrowDown']) my += 1;
+                    if (keys['KeyA'] || keys['ArrowLeft']) mx -= 1;
+                    if (keys['KeyD'] || keys['ArrowRight']) mx += 1;
+
+                    if (joystick.active) {
+                        mx = joystick.dx;
+                        my = joystick.dy;
+                    }
+
+                    if (mouse.active) {
+                        e.angle = Math.atan2(mouse.worldY - e.y, mouse.worldX - e.x);
+                    } else if (Math.hypot(mx, my) > 0.1) {
+                        e.angle = Math.atan2(my, mx);
+                    }
+
+                    if (mouse.down) fireWeapon(e, false);
+                } else {
+                    e.aiDecisionTimer -= dt;
+                    let nearestEnemy = null;
+                    let minEnemyDist = Infinity;
+
+                    entities.forEach((other) => {
+                        if (other === e || other.dead || other.team === e.team || other.invisTimer > 0) return;
+                        const d = Math.hypot(other.x - e.x, other.y - e.y);
+                        if (d < minEnemyDist) {
+                            minEnemyDist = d;
+                            nearestEnemy = other;
+                        }
+                    });
+
+                    let goalX = GEM_MINE.x;
+                    let goalY = GEM_MINE.y;
+
+                    if (activeMode === 'brawlball') {
+                        if (brawlBall.holder === e) {
+                            goalX = e.team === 'blue' ? ARENA_W - 100 : 100;
+                            goalY = ARENA_H / 2;
+                            if (Math.abs(e.x - goalX) < 320) {
+                                e.angle = Math.atan2(goalY - e.y, goalX - e.x);
+                                kickBrawlBall(e, 920);
+                            }
+                        } else {
+                            goalX = brawlBall.x;
+                            goalY = brawlBall.y;
+                        }
+                    } else if (activeMode === 'heist') {
+                        const targetSafe = e.team === 'blue' ? heistSafes.red : heistSafes.blue;
+                        goalX = targetSafe.x;
+                        goalY = targetSafe.y;
+                        if (Math.hypot(targetSafe.x - e.x, targetSafe.y - e.y) < e.bulletRange * 0.9) {
+                            e.angle = Math.atan2(targetSafe.y - e.y, targetSafe.x - e.x);
+                            fireWeapon(e, e.superCharge >= 100);
+                        }
+                    } else if (gems.length > 0 && e.gems < 6) {
+                        goalX = gems[0].x;
+                        goalY = gems[0].y;
+                    } else if (nearestEnemy) {
+                        goalX = nearestEnemy.x;
+                        goalY = nearestEnemy.y;
+                    }
+
+                    if (e.aiDecisionTimer <= 0) {
+                        e.aiDecisionTimer = 0.35 + Math.random() * 0.35;
+                        const a = Math.atan2(goalY - e.y, goalX - e.x) + (Math.random() - 0.5) * 0.6;
+                        e.aiMoveX = Math.cos(a);
+                        e.aiMoveY = Math.sin(a);
+                    }
+
+                    mx = e.aiMoveX;
+                    my = e.aiMoveY;
+
+                    if (nearestEnemy && minEnemyDist < e.bulletRange * 1.05) {
+                        e.angle = Math.atan2(nearestEnemy.y - e.y, nearestEnemy.x - e.x);
+                        if (e.superCharge >= 100) fireWeapon(e, true);
+                        else if (e.ammo >= 1 && Math.random() < 0.25) fireWeapon(e, false);
+                    } else {
+                        e.angle = Math.atan2(my, mx);
+                    }
+                }
+
+                const mag = Math.hypot(mx, my);
+                if (mag > 0.01) {
+                    const nx = mx / Math.max(1, mag);
+                    const ny = my / Math.max(1, mag);
+                    let spd = e.speed;
+                    if (e.speedBoostTimer > 0) spd *= 1.32;
+                    if (e.slowTimer > 0) spd *= 0.65;
+                    if (brawlBall.holder === e) spd *= 0.88;
+
+                    e.x += nx * spd * dt;
+                    e.y += ny * spd * dt;
+                    e.walkPhase += dt * 11;
+                    resolveWallPush(e);
+                }
+
+                for (let i = gems.length - 1; i >= 0; i--) {
+                    if (Math.hypot(e.x - gems[i].x, e.y - gems[i].y) < e.radius + 20) {
+                        e.gems += 1;
+                        gems.splice(i, 1);
+                        addFloatingText(e.x, e.y - 30, '+1 💎', '#c084fc');
+                    }
+                }
+
+                if (e.isPlayer) {
+                    bonusMapGems.forEach((bg) => {
+                        if (!bg.collected && Math.hypot(e.x - bg.x, e.y - bg.y) < e.radius + 24) {
+                            bg.collected = true;
+                            collectedMapBonusGems += bg.value;
+                            spawnParticles(bg.x, bg.y, '#f472b6', 14, 180);
+                            addFloatingText(e.x, e.y - 36, `+${bg.value} ELMAS!`, '#f472b6');
+                        }
+                    });
+                }
+
+                for (let i = powerCubes.length - 1; i >= 0; i--) {
+                    if (Math.hypot(e.x - powerCubes[i].x, e.y - powerCubes[i].y) < e.radius + 22) {
+                        e.powerCubes += 1;
+                        e.maxHp += 400;
+                        e.hp = Math.min(e.maxHp, e.hp + 400);
+                        powerCubes.splice(i, 1);
+                        addFloatingText(e.x, e.y - 30, '+1 GÜÇ KÜPÜ!', '#4ade80');
+                    }
+                }
+            });
+
+            for (let i = bullets.length - 1; i >= 0; i--) {
+                const b = bullets[i];
+                const stepX = b.vx * dt;
+                const stepY = b.vy * dt;
+                b.x += stepX;
+                b.y += stepY;
+                b.traveled += Math.hypot(stepX, stepY);
+
+                let removeBullet = b.traveled >= b.maxRange || b.x < 10 || b.x > ARENA_W - 10 || b.y < 10 || b.y > ARENA_H - 10;
+
+                if (!removeBullet) {
+                    for (const w of stoneWalls) {
+                        if (w.hp > 0 && circleRectOverlap(b.x, b.y, b.radius, w.x, w.y, w.w, w.h)) {
+                            damageWall(w, b.isSuper ? b.damage * 2.2 : b.damage, false);
+                            removeBullet = true;
+                            break;
+                        }
+                    }
+                }
+
+                if (!removeBullet) {
+                    for (const w of breakableWalls) {
+                        if (w.hp > 0 && circleRectOverlap(b.x, b.y, b.radius, w.x, w.y, w.w, w.h)) {
+                            damageWall(w, b.isSuper ? b.damage * 2.5 : b.damage, false);
+                            removeBullet = true;
+                            break;
+                        }
+                    }
+                }
+
+                if (!removeBullet) {
+                    for (const c of crates) {
+                        if (c.hp > 0 && circleRectOverlap(b.x, b.y, b.radius, c.x, c.y, c.w, c.h)) {
+                            damageWall(c, b.damage, true);
+                            removeBullet = true;
+                            break;
+                        }
+                    }
+                }
+
+                if (!removeBullet && activeMode === 'heist') {
+                    const targetSafe = b.team === 'blue' ? heistSafes.red : heistSafes.blue;
+                    if (Math.hypot(b.x - targetSafe.x, b.y - targetSafe.y) < b.radius + targetSafe.radius) {
+                        targetSafe.hp = Math.max(0, targetSafe.hp - b.damage);
+                        spawnParticles(b.x, b.y, '#facc15', 8, 150);
+                        addFloatingText(targetSafe.x, targetSafe.y - 45, `-${b.damage}`, '#facc15');
+                        removeBullet = true;
+                    }
+                }
+
+                if (!removeBullet) {
+                    const attacker = entities.find(e => e.id === b.ownerId);
+                    for (const target of entities) {
+                        if (target.dead || target.team === b.team || b.hitIds.has(target.id)) continue;
+                        if (Math.hypot(b.x - target.x, b.y - target.y) < b.radius + target.radius) {
+                            b.hitIds.add(target.id);
+                            let finalDmg = b.damage;
+                            if (b.weaponType === 'close_bonus') {
+                                const ratio = 1 - Math.min(1, b.traveled / b.maxRange);
+                                finalDmg = Math.round(b.damage * (0.7 + ratio * 0.6));
+                            }
+                            if (b.weaponType === 'slow') target.slowTimer = 1.6;
+                            if (b.weaponType === 'poison') target.poisonTimer = 3.0;
+                            damageEntity(target, finalDmg, attacker);
+                            spawnParticles(b.x, b.y, b.color, 7, 140);
+
+                            if (b.weaponType !== 'pierce') {
+                                removeBullet = true;
+                                break;
+                            }
+                        }
+                    }
+                }
+
+                if (removeBullet) bullets.splice(i, 1);
+            }
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.life -= dt;
+                if (p.life <= 0) particles.splice(i, 1);
+            }
+
+            for (let i = floatingTexts.length - 1; i >= 0; i--) {
+                const ft = floatingTexts[i];
+                ft.y += ft.vy * dt;
+                ft.life -= dt;
+                if (ft.life <= 0) floatingTexts.splice(i, 1);
+            }
+
+            const targetCamX = clamp(player.x - canvas.width / 2, 0, Math.max(0, ARENA_W - canvas.width));
+            const targetCamY = clamp(player.y - canvas.height / 2, 0, Math.max(0, ARENA_H - canvas.height));
+            camera.x += (targetCamX - camera.x) * Math.min(1, dt * 8);
+            camera.y += (targetCamY - camera.y) * Math.min(1, dt * 8);
+
+            updateHud();
+        }
+
+        function updateHud() {
+            const player = entities.find(e => e.isPlayer);
+            if (!player) return;
+
+            mapBonusGemsHud.textContent = `💎 ${collectedMapBonusGems}`;
+
+            if (activeMode === 'gemgrab') {
+                rightHudBox.classList.remove('hidden');
+                leftModeIcon.textContent = '💎';
+                leftModeLabel.textContent = 'MAVİ';
+                leftModeValue.textContent = entities.filter(e => e.team === 'blue' && !e.dead).reduce((s, e) => s + e.gems, 0);
+                rightModeIcon.textContent = '💎';
+                rightModeLabel.textContent = 'KIRMIZI';
+                rightModeValue.textContent = entities.filter(e => e.team === 'red' && !e.dead).reduce((s, e) => s + e.gems, 0);
+                centerTimerLabel.textContent = countdownActive ? 'SAYAÇ' : 'HEDEF';
+                centerTimerValue.textContent = countdownActive ? `${Math.ceil(countdownRemaining)}s` : '10 💎';
+            } else if (activeMode === 'showdown') {
+                rightHudBox.classList.add('hidden');
+                leftModeIcon.textContent = '👤';
+                leftModeLabel.textContent = 'KALAN';
+                leftModeValue.textContent = `${entities.filter(e => !e.dead).length}/6`;
+                centerTimerLabel.textContent = 'KÜP';
+                centerTimerValue.textContent = `⚡${player.powerCubes}`;
+            } else if (activeMode === 'bounty') {
+                rightHudBox.classList.remove('hidden');
+                leftModeIcon.textContent = '⭐';
+                leftModeLabel.textContent = 'MAVİ';
+                leftModeValue.textContent = entities.filter(e => e.team === 'blue').reduce((s, e) => s + e.bountyStars, 0);
+                rightModeIcon.textContent = '⭐';
+                rightModeLabel.textContent = 'KIRMIZI';
+                rightModeValue.textContent = entities.filter(e => e.team === 'red').reduce((s, e) => s + e.bountyStars, 0);
+                centerTimerLabel.textContent = 'SÜRE';
+                centerTimerValue.textContent = `${Math.ceil(bountyTimer)}s`;
+            } else if (activeMode === 'brawlball') {
+                rightHudBox.classList.remove('hidden');
+                leftModeIcon.textContent = '⚽';
+                leftModeLabel.textContent = 'MAVİ';
+                leftModeValue.textContent = blueGoals;
+                rightModeIcon.textContent = '⚽';
+                rightModeLabel.textContent = 'KIRMIZI';
+                rightModeValue.textContent = redGoals;
+                centerTimerLabel.textContent = 'HEDEF';
+                centerTimerValue.textContent = '2 GOL';
+            } else if (activeMode === 'heist') {
+                rightHudBox.classList.remove('hidden');
+                leftModeIcon.textContent = '🏦';
+                leftModeLabel.textContent = 'MAVİ';
+                leftModeValue.textContent = `${Math.ceil((heistSafes.blue.hp / heistSafes.blue.maxHp) * 100)}%`;
+                rightModeIcon.textContent = '🏦';
+                rightModeLabel.textContent = 'KIRMIZI';
+                rightModeValue.textContent = `${Math.ceil((heistSafes.red.hp / heistSafes.red.maxHp) * 100)}%`;
+                centerTimerLabel.textContent = 'MOD';
+                centerTimerValue.textContent = 'SOYGUN';
+            }
+
+            if (player.dead) {
+                hudStatusText.textContent = `DOĞUŞ: ${Math.ceil(player.respawnTimer)}s`;
+                hudStatusText.style.color = '#fb7185';
+            } else {
+                hudStatusText.textContent = `❤️${player.hp} • 🌟%${Math.floor(player.superCharge)}`;
+                hudStatusText.style.color = '#4ade80';
+            }
+
+            superBtn.classList.toggle('ready', player.superCharge >= 100);
+            gadgetBtn.style.opacity = player.gadgetCooldown > 0 ? '0.45' : '1';
+            gadgetBtn.innerHTML = player.gadgetCooldown > 0 ? `${Math.ceil(player.gadgetCooldown)}s` : 'GÜÇ<br>(E)';
+        }
+
+        function renderGame() {
+            const mapCfg = ARENA_MAPS[activeMapId] || ARENA_MAPS.crystal_canyon;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            if (gameState === 'menu') {
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                return;
+            }
+
+            const player = entities.find(e => e.isPlayer);
+            const shakeX = screenShake > 0 ? (Math.random() - 0.5) * 10 : 0;
+            const shakeY = screenShake > 0 ? (Math.random() - 0.5) * 10 : 0;
+
+            ctx.save();
+            ctx.translate(-camera.x + shakeX, -camera.y + shakeY);
+
+            const tile = 100;
+            const startCol = Math.max(0, Math.floor(camera.x / tile));
+            const endCol = Math.min(ARENA_W / tile, Math.ceil((camera.x + canvas.width) / tile) + 1);
+            const startRow = Math.max(0, Math.floor(camera.y / tile));
+            const endRow = Math.min(ARENA_H / tile, Math.ceil((camera.y + canvas.height) / tile) + 1);
+
+            for (let r = startRow; r < endRow; r++) {
+                for (let c = startCol; c < endCol; c++) {
+                    ctx.fillStyle = (r + c) % 2 === 0 ? mapCfg.floorA : mapCfg.floorB;
+                    ctx.fillRect(c * tile, r * tile, tile, tile);
+                }
+            }
+
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 10;
+            ctx.strokeRect(0, 0, ARENA_W, ARENA_H);
+
+            if (activeMode === 'gemgrab') {
+                ctx.fillStyle = '#1e293b';
+                ctx.strokeStyle = '#a855f7';
+                ctx.lineWidth = 6;
+                ctx.beginPath();
+                ctx.arc(GEM_MINE.x, GEM_MINE.y, GEM_MINE.radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#e879f9';
+                ctx.beginPath();
+                ctx.arc(GEM_MINE.x, GEM_MINE.y, 18 + Math.sin(globalTime * 5) * 3, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (activeMode === 'brawlball') {
+                ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+                ctx.lineWidth = 5;
+                ctx.beginPath();
+                ctx.moveTo(ARENA_W / 2, 0);
+                ctx.lineTo(ARENA_W / 2, ARENA_H);
+                ctx.stroke();
+
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.35)';
+                ctx.fillRect(0, 880, 70, 440);
+                ctx.strokeRect(0, 880, 70, 440);
+
+                ctx.fillStyle = 'rgba(251, 113, 133, 0.35)';
+                ctx.fillRect(ARENA_W - 70, 880, 70, 440);
+                ctx.strokeRect(ARENA_W - 70, 880, 70, 440);
+            } else if (activeMode === 'heist') {
+                [
+                    { safe: heistSafes.blue, color: '#38bdf8', label: 'MAVİ KASA' },
+                    { safe: heistSafes.red, color: '#fb7185', label: 'KIRMIZI KASA' }
+                ].forEach(({ safe, color, label }) => {
+                    if (safe.hp <= 0) return;
+                    ctx.fillStyle = color;
+                    ctx.strokeStyle = '#000';
+                    ctx.lineWidth = 4;
+                    ctx.beginPath();
+                    ctx.roundRect(safe.x - 46, safe.y - 46, 92, 92, 16);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#000';
+                    ctx.fillRect(safe.x - 50, safe.y - 66, 100, 12);
+                    ctx.fillStyle = color;
+                    ctx.fillRect(safe.x - 48, safe.y - 64, 96 * (safe.hp / safe.maxHp), 8);
+
+                    ctx.fillStyle = '#fff';
+                    ctx.font = '900 11px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(label, safe.x, safe.y + 4);
+                });
+            }
+
+            slowZones.forEach((z) => {
+                ctx.fillStyle = 'rgba(34, 197, 94, 0.28)';
+                ctx.strokeStyle = '#22c55e';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(z.x, z.y, z.radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+            });
+
+            function drawWallBlock(w, baseColor, topColor) {
+                if (w.hp <= 0) return;
+                ctx.fillStyle = 'rgba(0,0,0,0.3)';
+                ctx.fillRect(w.x + 6, w.y + 8, w.w, w.h);
+
+                ctx.fillStyle = baseColor;
+                ctx.strokeStyle = '#000';
+                ctx.lineWidth = 3.5;
+                ctx.beginPath();
+                ctx.roundRect(w.x, w.y, w.w, w.h, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = topColor;
+                ctx.beginPath();
+                ctx.roundRect(w.x + 6, w.y + 6, w.w - 12, w.h - 16, 6);
+                ctx.fill();
+
+                if (w.hp / w.maxHp < 0.75) {
+                    ctx.strokeStyle = '#0f172a';
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.moveTo(w.x + w.w * 0.25, w.y + 10);
+                    ctx.lineTo(w.x + w.w * 0.5, w.y + w.h * 0.5);
+                    ctx.lineTo(w.x + w.w * 0.75, w.y + w.h - 12);
+                    ctx.stroke();
+                }
+            }
+
+            stoneWalls.forEach(w => drawWallBlock(w, '#475569', mapCfg.wallStone));
+            breakableWalls.forEach(w => drawWallBlock(w, '#9a3412', mapCfg.wallCrate));
+            crates.forEach(c => drawWallBlock(c, '#b45309', '#f59e0b'));
+
+            gems.forEach((g) => {
+                const gy = g.y + Math.sin(globalTime * 6 + g.bob) * 4;
+                ctx.fillStyle = '#d946ef';
+                ctx.strokeStyle = '#000';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(g.x, gy - 13);
+                ctx.lineTo(g.x + 11, gy);
+                ctx.lineTo(g.x, gy + 13);
+                ctx.lineTo(g.x - 11, gy);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+            });
+
+            bonusMapGems.forEach((bg) => {
+                if (bg.collected) return;
+                const gy = bg.y + Math.sin(globalTime * 5 + bg.bobPhase) * 5;
+                ctx.fillStyle = '#f472b6';
+                ctx.strokeStyle = '#fff';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(bg.x, gy - 16);
+                ctx.lineTo(bg.x + 14, gy);
+                ctx.lineTo(bg.x, gy + 16);
+                ctx.lineTo(bg.x - 14, gy);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+            });
+
+            powerCubes.forEach((pc) => {
+                const py = pc.y + Math.sin(globalTime * 5 + pc.bob) * 4;
+                ctx.fillStyle = '#4ade80';
+                ctx.strokeStyle = '#000';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.roundRect(pc.x - 12, py - 12, 24, 24, 6);
+                ctx.fill();
+                ctx.stroke();
+            });
+
+            if (activeMode === 'brawlball') {
+                ctx.fillStyle = '#fff';
+                ctx.strokeStyle = '#000';
+                ctx.lineWidth = 3.5;
+                ctx.beginPath();
+                ctx.arc(brawlBall.x, brawlBall.y, brawlBall.radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath();
+                ctx.arc(brawlBall.x, brawlBall.y, 8, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            entities.forEach((e) => {
+                if (e.dead) return;
+                const inSameBush = player && bushes.some(b =>
+                    e.x > b.x && e.x < b.x + b.w && e.y > b.y && e.y < b.y + b.h &&
+                    player.x > b.x && player.x < b.x + b.w && player.y > b.y && player.y < b.y + b.h
+                );
+                const inAnyBush = bushes.some(b => e.x > b.x && e.x < b.x + b.w && e.y > b.y && e.y < b.y + b.h);
+
+                if (!e.isPlayer && e.team !== player.team) {
+                    if (e.invisTimer > 0) return;
+                    if (inAnyBush && !inSameBush && Math.hypot(e.x - player.x, e.y - player.y) > 150) return;
+                }
+
+                if (e.isPlayer) {
+                    ctx.save();
+                    ctx.translate(e.x, e.y);
+                    ctx.rotate(e.angle);
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.arc(0, 0, e.bulletRange, -Math.max(0.08, e.spread * 0.55), Math.max(0.08, e.spread * 0.55));
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                ctx.save();
+                if (e.invisTimer > 0 || inAnyBush) ctx.globalAlpha = 0.52;
+                ctx.translate(e.x, e.y);
+
+                ctx.strokeStyle = e.isPlayer ? '#4ade80' : (e.team === 'blue' ? '#38bdf8' : '#fb7185');
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(0, 4, e.radius + 5, 0, Math.PI * 2);
+                ctx.stroke();
+
+                drawCharacterVisual(ctx, e.spec, e.skinId, e.angle, e.walkPhase, e.recoil, e.superCharge >= 100, e.hitFlash > 0, e.radius);
+                ctx.restore();
+
+                if (e.shieldTimer > 0) {
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.lineWidth = 3.5;
+                    ctx.beginPath();
+                    ctx.arc(e.x, e.y, e.radius + 9, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+
+                const barW = 54;
+                const barX = e.x - barW / 2;
+                const barY = e.y - e.radius - 24;
+
+                ctx.fillStyle = '#000';
+                ctx.fillRect(barX - 1, barY - 1, barW + 2, 9);
+                ctx.fillStyle = e.isPlayer ? '#4ade80' : (e.team === 'blue' ? '#38bdf8' : '#fb7185');
+                ctx.fillRect(barX, barY, barW * (e.hp / e.maxHp), 7);
+
+                if (e.isPlayer) {
+                    const slotW = (barW - 4) / 3;
+                    for (let a = 0; a < 3; a++) {
+                        ctx.fillStyle = '#000';
+                        ctx.fillRect(barX + a * (slotW + 2), barY + 9, slotW, 5);
+                        const fill = a < Math.floor(e.ammo) ? 1 : (a === Math.floor(e.ammo) ? e.reloadTimer / e.reloadTime : 0);
+                        ctx.fillStyle = '#f97316';
+                        ctx.fillRect(barX + a * (slotW + 2), barY + 9, slotW * fill, 5);
+                    }
+                }
+
+                ctx.fillStyle = '#fff';
+                ctx.font = '900 11px sans-serif';
+                ctx.textAlign = 'center';
+                const badge = activeMode === 'gemgrab' && e.gems > 0 ? ` 💎${e.gems}` : (activeMode === 'bounty' ? ` ⭐${e.bountyStars}` : '');
+                ctx.fillText(`${e.name}${badge}`, e.x, barY - 4);
+            });
+
+            bushes.forEach((b) => {
+                const playerInside = player && !player.dead &&
+                    player.x > b.x && player.x < b.x + b.w &&
+                    player.y > b.y && player.y < b.y + b.h;
+
+                ctx.save();
+                ctx.globalAlpha = playerInside ? 0.42 : 0.94;
+                const sway = Math.sin(globalTime * 2.6 + b.x * 0.01) * 4;
+
+                ctx.fillStyle = 'rgba(0,0,0,0.22)';
+                ctx.beginPath();
+                ctx.roundRect(b.x + 5, b.y + 7, b.w, b.h, 24);
+                ctx.fill();
+
+                ctx.fillStyle = mapCfg.bushColor;
+                ctx.strokeStyle = '#052e16';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.roundRect(b.x + sway, b.y, b.w, b.h, 24);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = 'rgba(255,255,255,0.16)';
+                for (let lx = b.x + 28; lx < b.x + b.w - 20; lx += 56) {
+                    for (let ly = b.y + 28; ly < b.y + b.h - 20; ly += 52) {
+                        ctx.beginPath();
+                        ctx.arc(lx + sway * 1.3, ly, 16, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+                ctx.restore();
+            });
+
+            bullets.forEach((b) => {
+                ctx.fillStyle = b.color;
+                ctx.strokeStyle = '#000';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+            });
+
+            particles.forEach((p) => {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+
+            floatingTexts.forEach((ft) => {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, ft.life);
+                ctx.font = '900 15px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.strokeStyle = '#000';
+                ctx.lineWidth = 3.5;
+                ctx.strokeText(ft.text, ft.x, ft.y);
+                ctx.fillStyle = ft.color;
+                ctx.fillText(ft.text, ft.x, ft.y);
+                ctx.restore();
+            });
+
+            if (activeMode === 'showdown') {
+                ctx.save();
+                ctx.fillStyle = 'rgba(22, 163, 74, 0.34)';
+                ctx.beginPath();
+                ctx.rect(0, 0, ARENA_W, ARENA_H);
+                ctx.arc(ARENA_W / 2, ARENA_H / 2, poisonRadius, 0, Math.PI * 2, true);
+                ctx.fill();
+
+                ctx.strokeStyle = '#4ade80';
+                ctx.lineWidth = 6;
+                ctx.beginPath();
+                ctx.arc(ARENA_W / 2, ARENA_H / 2, poisonRadius, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            ctx.restore();
+        }
+
+        // --- KONTROLLER ---
+        window.addEventListener('keydown', (e) => {
+            keys[e.code] = true;
+            if (gameState !== 'playing') return;
+            const player = entities.find(ent => ent.isPlayer);
+            if (!player || player.dead) return;
+
+            if (e.code === 'Space') {
+                e.preventDefault();
+                fireWeapon(player, true);
+            } else if (e.code === 'KeyE') {
+                triggerGadget(player);
+            } else if (e.code === 'KeyF' && activeMode === 'brawlball') {
+                kickBrawlBall(player, 920);
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            keys[e.code] = false;
+        });
+
+        canvas.addEventListener('mousemove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            mouse.x = e.clientX - rect.left;
+            mouse.y = e.clientY - rect.top;
+            mouse.active = true;
+        });
+
+        canvas.addEventListener('mousedown', (e) => {
+            if (gameState !== 'playing') return;
+            const player = entities.find(ent => ent.isPlayer);
+            if (!player || player.dead) return;
+
+            if (e.button === 0) {
+                mouse.down = true;
+                fireWeapon(player, false);
+            } else if (e.button === 2) {
+                fireWeapon(player, true);
+            }
+        });
+
+        window.addEventListener('mouseup', (e) => {
+            if (e.button === 0) mouse.down = false;
+        });
+
+        canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+        function updateJoystickFromEvent(clientX, clientY) {
+            const rect = joystickBase.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+            const maxR = rect.width * 0.4;
+            let dx = clientX - cx;
+            let dy = clientY - cy;
+            const dist = Math.hypot(dx, dy);
+            if (dist > maxR) {
+                dx = (dx / dist) * maxR;
+                dy = (dy / dist) * maxR;
+            }
+            joystick.dx = dx / maxR;
+            joystick.dy = dy / maxR;
+            joystickKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+        }
+
+        joystickBase.addEventListener('pointerdown', (e) => {
+            joystick.active = true;
+            joystick.pointerId = e.pointerId;
+            joystickBase.setPointerCapture(e.pointerId);
+            updateJoystickFromEvent(e.clientX, e.clientY);
+        });
+
+        joystickBase.addEventListener('pointermove', (e) => {
+            if (joystick.active && e.pointerId === joystick.pointerId) {
+                updateJoystickFromEvent(e.clientX, e.clientY);
+            }
+        });
+
+        joystickBase.addEventListener('pointerup', (e) => {
+            if (e.pointerId === joystick.pointerId) {
+                joystick.active = false;
+                joystick.dx = 0;
+                joystick.dy = 0;
+                joystickKnob.style.transform = 'translate(0px, 0px)';
+            }
+        });
+
+        fireBtn.addEventListener('pointerdown', () => {
+            const player = entities.find(ent => ent.isPlayer);
+            if (player) fireWeapon(player, false);
+        });
+
+        superBtn.addEventListener('pointerdown', () => {
+            const player = entities.find(ent => ent.isPlayer);
+            if (player) fireWeapon(player, true);
+        });
+
+        gadgetBtn.addEventListener('pointerdown', () => {
+            const player = entities.find(ent => ent.isPlayer);
+            if (player) triggerGadget(player);
+        });
+
+        shootBallBtn.addEventListener('pointerdown', () => {
+            const player = entities.find(ent => ent.isPlayer);
+            if (player) kickBrawlBall(player, 920);
+        });
+
+        startBattleBtn.addEventListener('click', startMatch);
+        playAgainBtn.addEventListener('click', startMatch);
+
+        function returnToLobby() {
+            gameState = 'menu';
+            mouse.down = false;
+            gameHud.classList.add('hidden');
+            touchControls.classList.add('hidden');
+            gameOverScreen.classList.add('hidden');
+            optionsPage.classList.add('hidden');
+            lobbyOverlay.classList.remove('hidden');
+            renderMapsMenu();
+            renderAllUI();
+        }
+
+        backLobbyBtn.addEventListener('click', returnToLobby);
+        exitMatchBtn.addEventListener('click', returnToLobby);
+
+        function gameLoop(timestamp) {
+            if (!lastTime) lastTime = timestamp;
+            const dt = Math.min(0.05, Math.max(0.001, (timestamp - lastTime) / 1000));
+            lastTime = timestamp;
+            globalTime += dt;
+
+            updateGame(dt);
+            renderGame();
+            requestAnimationFrame(gameLoop);
+        }
+
+        window.onload = function () {
+            renderMapsMenu();
+            renderAllUI();
+            requestAnimationFrame(gameLoop);
+        };
+    </script>
+</body>
+</html>
